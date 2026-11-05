@@ -43,7 +43,7 @@ taskgotchi:
     slow-request-ms: ${SLOW_REQUEST_MS:1000}
     slow-method-ms: ${SLOW_METHOD_MS:500}
   cors:
-    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,https://taskgotchioriginal-final.vercel.app}
   tasks:
     overdue-check-ms: ${TASK_OVERDUE_CHECK_MS:60000}
   pet:

@@ -10,5 +10,7 @@ FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 ENV PORT=8080
+ENV SPRING_PROFILES_ACTIVE=h2
+ENV JWT_SECRET=taskgotchi_secret_key_super_segura_2026_pa
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

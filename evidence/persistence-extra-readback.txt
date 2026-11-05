@@ -1,0 +1,5 @@
+ id |       code       |               title               | estimated_hours | active 
+----+------------------+-----------------------------------+-----------------+--------
+  3 | PERSIST-20261025 | Verificar persistencia PostgreSQL |            1.00 | t
+(1 row)
+

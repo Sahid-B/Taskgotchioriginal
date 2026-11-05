@@ -1,0 +1,286 @@
+{
+  "source": "Capturas originales aportadas por el estudiante del Collection Runner de Postman",
+  "date": "2026-10-25",
+  "cases": [
+    {
+      "case": "E1",
+      "method": "POST",
+      "status": 201,
+      "visiblePassCount": 3,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144223.png",
+      "file": "E1-runner.png",
+      "sha256": "be7c7a418d72cb626095e26ac9500995a9fd0f2aaf3e14121d53e16a713fc993"
+    },
+    {
+      "case": "E2",
+      "method": "GET",
+      "status": 200,
+      "visiblePassCount": 2,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144239.png",
+      "file": "E2-runner.png",
+      "sha256": "ccf0e574d92afaa3f69ed8b01a0a27a8adad22cba9ab26331003a0315b28684d"
+    },
+    {
+      "case": "E3",
+      "method": "GET",
+      "status": 200,
+      "visiblePassCount": 2,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144250.png",
+      "file": "E3-runner.png",
+      "sha256": "3812919c7aad022e53d4d47981a1f2783033eaa6bc23a95bb36c2b001efa6ca7"
+    },
+    {
+      "case": "E4",
+      "method": "GET",
+      "status": 200,
+      "visiblePassCount": 2,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144309.png",
+      "file": "E4-runner.png",
+      "sha256": "883976fb8273094f7000fd156bb97bfb675fce4d11397e3f26306049126548f7"
+    },
+    {
+      "case": "E5",
+      "method": "PUT",
+      "status": 200,
+      "visiblePassCount": 2,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144320.png",
+      "file": "E5-runner.png",
+      "sha256": "e3ba83edf3d8661418fa708d8b72eabe24d1069c37c53e0c2e0257d98ed28114"
+    },
+    {
+      "case": "N1",
+      "method": "POST",
+      "status": 400,
+      "visiblePassCount": 2,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144333.png",
+      "file": "N1-runner.png",
+      "sha256": "c642aad710c973b338130e7ab1d7196e64d35d026b0eeb0dc72b7e472a64e7eb"
+    },
+    {
+      "case": "N2",
+      "method": "POST",
+      "status": 400,
+      "visiblePassCount": 2,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144346.png",
+      "file": "N2-runner.png",
+      "sha256": "6d7a93e52956b2ef46e3a5e1d85fe339384d459ba1e4a7238a0d2070dd3a4282"
+    },
+    {
+      "case": "N3",
+      "method": "GET",
+      "status": 400,
+      "visiblePassCount": 2,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144409.png",
+      "file": "N3-runner.png",
+      "sha256": "b38e85d87bb435cf83123eaa8d1563e358d317382d8880110abc26e93f936726"
+    },
+    {
+      "case": "N4",
+      "method": "GET",
+      "status": 404,
+      "visiblePassCount": 2,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144421.png",
+      "file": "N4-runner.png",
+      "sha256": "f846db542b70c65be49c62dac401347d05efc521afb7796c7773e910c1770db4"
+    },
+    {
+      "case": "N5",
+      "method": "POST",
+      "status": 409,
+      "visiblePassCount": 2,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144432.png",
+      "file": "N5-runner.png",
+      "sha256": "f01d4a1937aad905069634b37bc54308dc3c0163c6c1e34d36d5b8f85f8f0857"
+    },
+    {
+      "case": "N6",
+      "method": "PUT",
+      "status": 422,
+      "visiblePassCount": 3,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144443.png",
+      "file": "N6-runner.png",
+      "sha256": "ff2ab281aee87b6576e81114be8a5f3df056323e65eab36fb788a7a7feb3163d"
+    },
+    {
+      "case": "N7",
+      "method": "PATCH",
+      "status": 405,
+      "visiblePassCount": 2,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144457.png",
+      "file": "N7-runner.png",
+      "sha256": "9f56ae902da1a571b8b398214086371e549232ba91ed9f40f7d1812add990312"
+    },
+    {
+      "case": "N8",
+      "method": "GET",
+      "status": 400,
+      "visiblePassCount": 2,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144509.png",
+      "file": "N8-runner.png",
+      "sha256": "eb563071f8b3bd9c8776708b462d835b77f2fe1ab6c1ada77de3f7d86505d7c5"
+    },
+    {
+      "case": "N9",
+      "method": "GET",
+      "status": 404,
+      "visiblePassCount": 2,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144520.png",
+      "file": "N9-runner.png",
+      "sha256": "d699d742fb546bc699a2acda8b564f04d519f87e98b0db8a95e29db3afcfbe8c"
+    },
+    {
+      "case": "E6",
+      "method": "DELETE",
+      "status": 204,
+      "visiblePassCount": 3,
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144529.png",
+      "file": "E6-runner.png",
+      "sha256": "35c9845f25b632fdb9c00d66fa4eab06f258d843ef727084e368524c1b7e6325"
+    }
+  ],
+  "visiblePassedAssertions": 33,
+  "generalSummaryScreenshotProvided": false,
+  "negativeResponseBodiesProvided": true,
+  "duplicates": [
+    {
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144223 - copia.png",
+      "identicalTo": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144223.png",
+      "includedAgain": false
+    },
+    {
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144529 - copia.png",
+      "identicalTo": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 144529.png",
+      "includedAgain": false
+    }
+  ],
+  "negativeResponseCases": [
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+  ],
+  "responseCaptures": [
+    {
+      "case": "N1",
+      "status": 400,
+      "file": "responses/N1-response.png",
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 150553.png",
+      "sha256": "8bce8d1a366e65b9f9b0728a0b13bcfbff4385d8ad9bef57ac17d387b8607d00",
+      "completeBodyVisible": true,
+      "note": "Cuerpo JSON visible."
+    },
+    {
+      "case": "N2",
+      "status": 400,
+      "file": "responses/N2-response.png",
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 150607.png",
+      "sha256": "d68aaf3603c347193e4bbc3e5343b7f18f9555f0282b9b69c588eccef73e04a7",
+      "completeBodyVisible": true,
+      "note": "Cuerpo JSON visible."
+    },
+    {
+      "case": "N3",
+      "status": 400,
+      "file": "responses/N3-response.png",
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 150621.png",
+      "sha256": "975de777d69b2c0a1ec28db7c9eea8eccf3926201b0513afd4b3d40fb9f37617",
+      "completeBodyVisible": true,
+      "note": "Cuerpo JSON visible."
+    },
+    {
+      "case": "N4",
+      "status": 404,
+      "file": "responses/N4-response.png",
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 150638.png",
+      "sha256": "13b9fa8c743f76a0a65b20eb57ddf9533472c6ccc66f1c00e949773e1fd7a666",
+      "completeBodyVisible": true,
+      "note": "Cuerpo JSON visible."
+    },
+    {
+      "case": "N5",
+      "status": 409,
+      "file": "responses/N5-response.png",
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 150657.png",
+      "sha256": "249a09f084a13d50e0cc2b593dda26c1ce0dc76ac0241d928db07cc79325ab43",
+      "completeBodyVisible": true,
+      "note": "Cuerpo JSON visible."
+    },
+    {
+      "case": "N6",
+      "status": 422,
+      "file": "responses/N6-response.png",
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 150715.png",
+      "sha256": "9c969e74c5b167780a77bb6ed5c748c86a83c0493ae4544b941b38fd5ca8eb85",
+      "completeBodyVisible": true,
+      "note": "Cuerpo JSON visible."
+    },
+    {
+      "case": "N7",
+      "status": 405,
+      "file": "responses/N7-response.png",
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 150738.png",
+      "sha256": "48c4caf5bce591fda05949be26882aaa572a28a1b63869c47d9668d347005f02",
+      "completeBodyVisible": true,
+      "note": "Cuerpo JSON visible."
+    },
+    {
+      "case": "N8",
+      "status": 400,
+      "file": "responses/N8-response.png",
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 150751.png",
+      "sha256": "379c65cf31654aa5d8c2d85e3f354604ed1a11363cdf48cfd3e78c607e07d905",
+      "completeBodyVisible": true,
+      "note": "Cuerpo JSON visible."
+    },
+    {
+      "case": "N9",
+      "status": 404,
+      "file": "responses/N9-response.png",
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 150811.png",
+      "sha256": "df8c769c5d1234448e3d7ba04c5ae76e7d4bf7fc0cef4f496e3fc1b87688c45a",
+      "completeBodyVisible": true,
+      "note": "Cuerpo JSON visible."
+    },
+    {
+      "case": "E1",
+      "status": 201,
+      "file": "responses/E1-response.png",
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 150853.png",
+      "sha256": "12c650730054bb33d2ec2c75db8799fd1be46e518072e4c2860323f2ddf305b0",
+      "completeBodyVisible": true,
+      "note": "Cuerpo JSON visible."
+    },
+    {
+      "case": "E2",
+      "status": 200,
+      "file": "responses/E2-response.png",
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 150919.png",
+      "sha256": "6fe7a1934ff50f3de6cb11a6f16863c1ac2a8abe20acb0ce553f83d21565b385",
+      "completeBodyVisible": true,
+      "note": "Cuerpo JSON visible."
+    },
+    {
+      "case": "E4",
+      "status": 200,
+      "file": "responses/E4-response.png",
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 151011.png",
+      "sha256": "b2713909fe7ce9e4f8824ea63266f7e9e9b96138f4ced3b9f22aaa3dd141fac3",
+      "completeBodyVisible": false,
+      "note": "Metadatos y coincidencia visibles; cierre inferior recortado."
+    },
+    {
+      "case": "E5",
+      "status": 200,
+      "file": "responses/E5-response.png",
+      "sourceFile": "C:\\Users\\JR\\Pictures\\Screenshots\\Captura de pantalla 2026-10-25 151030.png",
+      "sha256": "b3d03ea451bb29840134e27d64e9fe0021da63a615a644348b2f8232157c8c05",
+      "completeBodyVisible": true,
+      "note": "Cuerpo JSON visible."
+    }
+  ]
+}

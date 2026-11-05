@@ -1,0 +1,285 @@
+{
+  "timestamp": "2026-10-25T18:22:27.101Z",
+  "method": "Playwright Chromium desde consola",
+  "captures": [
+    {
+      "file": "01-mundo.png",
+      "title": "Mundo 2D en ejecución",
+      "caption": "Aplicación real conectada con la API: personaje, compañero, estaciones de interacción y misión activa.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:24:20.962Z"
+    },
+    {
+      "file": "02-movil.png",
+      "title": "Vista móvil y controles táctiles",
+      "caption": "Captura a 390 × 844 píxeles. Los controles permiten mover, saltar e interactuar desde la pantalla.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:22:29.797Z"
+    },
+    {
+      "file": "03-misiones.png",
+      "title": "Listado de misiones",
+      "caption": "Tarjetas cargadas desde PostgreSQL mediante la API: dificultad, estado, recompensas, filtros y paginación.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:22:30.670Z"
+    },
+    {
+      "file": "04-crear-formulario.png",
+      "title": "Formulario de creación",
+      "caption": "Datos reales del formulario antes de enviarlos: código único, horas decimales, dificultad, prioridad, fecha y asociación opcional.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:22:31.941Z"
+    },
+    {
+      "file": "05-creada-busqueda.png",
+      "title": "Creación y búsqueda por título",
+      "caption": "La misión recién creada aparece en una búsqueda real. El servidor respondió 201 y devolvió la cabecera Location.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:22:34.511Z"
+    },
+    {
+      "file": "06-editar-formulario.png",
+      "title": "Edición de una misión pendiente",
+      "caption": "El formulario recupera los valores guardados y permite cambiar el título antes de completar la misión.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:22:35.570Z"
+    },
+    {
+      "file": "07-completar-recompensa.png",
+      "title": "Misión completada y recompensa",
+      "caption": "La API registró la finalización y acreditó 20 XP y 10 monedas por dificultad fácil. El botón queda deshabilitado.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:22:38.218Z"
+    },
+    {
+      "file": "08-eliminar-confirmacion.png",
+      "title": "Confirmación de eliminación",
+      "caption": "La aplicación pide confirmar la eliminación de la misión sintética usada en esta demostración.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:22:39.235Z"
+    },
+    {
+      "file": "09-eliminada.png",
+      "title": "Consulta posterior a la eliminación",
+      "caption": "La búsqueda deja de devolver la misión. DELETE respondió 204 y una consulta posterior por ID devolvió 404.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:22:40.940Z"
+    },
+    {
+      "file": "10-habitos.png",
+      "title": "Hábitos diarios y rachas",
+      "caption": "Los registros existentes muestran su racha y el estado de cumplimiento del día.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:24:21.893Z"
+    },
+    {
+      "file": "11-jefes.png",
+      "title": "Proyectos como jefes finales",
+      "caption": "Vida del jefe, misiones asociadas y estado de derrota recuperados desde el servidor.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:24:22.339Z"
+    },
+    {
+      "file": "12-bitacora.png",
+      "title": "Historial de la aventura",
+      "caption": "Eventos persistidos por el backend: tareas, recompensas, cuidados y evolución.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:24:22.792Z"
+    },
+    {
+      "file": "13-progreso.png",
+      "title": "Progreso del jugador y mascota",
+      "caption": "Resumen de tareas cumplidas, experiencia y estado de la mascota. Los valores corresponden a la cuenta local de demostración.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:24:23.379Z"
+    },
+    {
+      "file": "14-mascota.png",
+      "title": "Estado y cuidados de Gotchi",
+      "caption": "Etapa, XP, saciedad, ánimo, energía y acciones de cuidado disponibles.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:24:23.668Z"
+    },
+    {
+      "file": "15-enfoque.png",
+      "title": "Temporizador de enfoque activo",
+      "caption": "Sesión de enfoque de 25 minutos. El temporizador funciona en el navegador y no entrega XP por dejarlo abierto.",
+      "source": "http://localhost:5173/",
+      "capturedAt": "2026-10-25T18:24:25.438Z"
+    },
+    {
+      "file": "16-swagger.png",
+      "title": "Documentación OpenAPI de la API",
+      "caption": "Interfaz Swagger generada por el backend en ejecución: contratos y grupos de endpoints.",
+      "source": "http://localhost:8080/swagger-ui/index.html",
+      "capturedAt": "2026-10-25T18:24:30.115Z"
+    },
+    {
+      "file": "17-coleccion-newman.png",
+      "title": "Colección Postman ejecutada por consola",
+      "caption": "Resumen renderizado a partir de los archivos JSON reales de Newman. Esta imagen no corresponde al Runner de escritorio de Postman.",
+      "source": "file:///C:/Users/JR/Documents/Septimos%20Semestre/Programacion%20Avanzada/Proyecto/evidence/index.html",
+      "capturedAt": "2026-10-25T18:22:52.879Z"
+    },
+    {
+      "file": "18-postgresql.png",
+      "title": "PostgreSQL y persistencia tras reinicio",
+      "caption": "Salidas SQL y comparación antes/después guardadas durante la prueba previa. Se conserva su fecha original.",
+      "source": "file:///C:/Users/JR/Documents/Septimos%20Semestre/Programacion%20Avanzada/Proyecto/evidence/index.html",
+      "capturedAt": "2026-10-25T18:22:53.242Z"
+    },
+    {
+      "file": "19-errores-api.png",
+      "title": "Errores HTTP con estructura uniforme",
+      "caption": "Respuestas auténticas 400, 404, 409, 422 y 405 de la colección, presentadas como informe legible.",
+      "source": "file:///C:/Users/JR/Documents/Septimos%20Semestre/Programacion%20Avanzada/Proyecto/evidence/capturas/respuestas-y-verificacion.html",
+      "capturedAt": "2026-10-25T18:22:55.408Z"
+    },
+    {
+      "file": "20-pruebas-git-sql.png",
+      "title": "Pruebas Java, Git y lectura SQL actual",
+      "caption": "Registro de 17 pruebas Java aprobadas, commits locales por fases y lectura actual del registro de persistencia.",
+      "source": "file:///C:/Users/JR/Documents/Septimos%20Semestre/Programacion%20Avanzada/Proyecto/evidence/capturas/respuestas-y-verificacion.html",
+      "capturedAt": "2026-10-25T18:22:55.744Z"
+    }
+  ],
+  "workflow": {
+    "created": {
+      "status": 201,
+      "location": "http://localhost:8080/api/v1/tasks/9",
+      "body": {
+        "id": 9,
+        "code": "EVD-MVO5NM6M",
+        "title": "Documentar la entrega del laboratorio",
+        "description": "Misión sintética creada para evidenciar el flujo completo de la aplicación.",
+        "estimatedHours": 1.5,
+        "active": true,
+        "category": null,
+        "priority": "MEDIUM",
+        "difficulty": "EASY",
+        "dueDate": null,
+        "status": "PENDING",
+        "xpReward": 20,
+        "coinReward": 10,
+        "completedAt": null,
+        "createdAt": "2026-10-25T13:22:33.1307145",
+        "updatedAt": "2026-10-25T13:22:33.1307145",
+        "bossId": null,
+        "parentTaskId": null
+      }
+    },
+    "updated": {
+      "status": 200,
+      "body": {
+        "id": 9,
+        "code": "EVD-MVO5NM6M",
+        "title": "Documentar la entrega del laboratorio y revisar evidencias",
+        "description": "Misión sintética creada para evidenciar el flujo completo de la aplicación.",
+        "estimatedHours": 1.5,
+        "active": true,
+        "category": null,
+        "priority": "MEDIUM",
+        "difficulty": "EASY",
+        "dueDate": null,
+        "status": "PENDING",
+        "xpReward": 20,
+        "coinReward": 10,
+        "completedAt": null,
+        "createdAt": "2026-10-25T13:22:33.130715",
+        "updatedAt": "2026-10-25T13:22:35.9407202",
+        "bossId": null,
+        "parentTaskId": null
+      }
+    },
+    "reward": {
+      "xpBefore": 670,
+      "xpAfter": 690,
+      "coinsBefore": 380,
+      "coinsAfter": 390
+    },
+    "repeatedCompletion": {
+      "method": "PATCH",
+      "route": "/tasks/9/complete",
+      "status": 422,
+      "headers": {
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-content-type-options": "nosniff",
+        "x-xss-protection": "0",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "pragma": "no-cache",
+        "expires": "0",
+        "content-type": "application/json",
+        "transfer-encoding": "chunked",
+        "date": "Sun, 25 Oct 2026 18:22:38 GMT",
+        "keep-alive": "timeout=60",
+        "connection": "keep-alive"
+      },
+      "body": {
+        "timestamp": "2026-10-25T13:22:38.3003",
+        "status": 422,
+        "error": "Unprocessable Entity",
+        "message": "La tarea ya se encuentra completada",
+        "path": "/api/v1/tasks/9/complete",
+        "errors": []
+      }
+    },
+    "duplicateCode": {
+      "method": "POST",
+      "route": "/tasks",
+      "status": 409,
+      "headers": {
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-content-type-options": "nosniff",
+        "x-xss-protection": "0",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "pragma": "no-cache",
+        "expires": "0",
+        "content-type": "application/json",
+        "transfer-encoding": "chunked",
+        "date": "Sun, 25 Oct 2026 18:22:38 GMT",
+        "keep-alive": "timeout=60",
+        "connection": "keep-alive"
+      },
+      "body": {
+        "timestamp": "2026-10-25T13:22:38.4921203",
+        "status": 409,
+        "error": "Conflict",
+        "message": "Ya existe una tarea registrada con el código: EVD-MVO5NM6M",
+        "path": "/api/v1/tasks",
+        "errors": []
+      }
+    },
+    "deleted": {
+      "method": "GET",
+      "route": "/tasks/9",
+      "status": 404,
+      "headers": {
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-content-type-options": "nosniff",
+        "x-xss-protection": "0",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "pragma": "no-cache",
+        "expires": "0",
+        "content-type": "application/json",
+        "transfer-encoding": "chunked",
+        "date": "Sun, 25 Oct 2026 18:22:40 GMT",
+        "keep-alive": "timeout=60",
+        "connection": "keep-alive"
+      },
+      "body": {
+        "timestamp": "2026-10-25T13:22:40.6979166",
+        "status": 404,
+        "error": "Not Found",
+        "message": "Tarea no encontrada con ID: 9",
+        "path": "/api/v1/tasks/9",
+        "errors": []
+      }
+    }
+  },
+  "pageErrors": [],
+  "mobile": {
+    "viewport": 390,
+    "document": 390
+  },
+  "persistenceReadback": " id |       code       |               title               | estimated_hours | active \n----+------------------+-----------------------------------+-----------------+--------\n  3 | PERSIST-20261025 | Verificar persistencia PostgreSQL |            1.00 | t\n(1 row)\n\n"
+}

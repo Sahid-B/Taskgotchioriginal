@@ -1,0 +1,67 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;padding:32px;background:#eef2ee;color:#203a30;font:16px Arial}section{padding:30px;background:white;border:1px solid #d6e2d8;border-radius:12px;margin:0 0 24px}h1{margin:0 0 12px;font-size:27px}h2{font-size:21px;margin:0 0 12px}p{line-height:1.6;color:#617168}pre{margin:0;padding:20px;background:#f5f7f4;border:1px solid #e0e7de;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 Consolas,monospace}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.badge{color:#356640;font-weight:bold}</style><section id="errors"><h1>Errores uniformes · respuestas reales de la API</h1><p>Fuente: lab-summary.json · Ejecución 2026-10-25T14:00:43.020Z. Cada respuesta mantiene timestamp, status, error, message, path y errors.</p><div class="grid"><section><h2>N1 · HTTP 400</h2><pre>{
+  "timestamp": "2026-10-25T09:00:41.3628088",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Error de validación en los campos ingresados",
+  "path": "/api/v1/tasks",
+  "errors": [
+    "title: El título de la tarea es obligatorio",
+    "difficulty: La dificultad de la tarea es obligatoria",
+    "estimatedHours: Las horas estimadas deben ser al menos 0.01",
+    "code: El código de la tarea es obligatorio",
+    "title: El título debe tener entre 3 y 100 caracteres",
+    "priority: La prioridad de la tarea es obligatoria"
+  ]
+}</pre></section><section><h2>N4 · HTTP 404</h2><pre>{
+  "timestamp": "2026-10-25T09:00:41.8012966",
+  "status": 404,
+  "error": "Not Found",
+  "message": "Tarea no encontrada con ID: 999999",
+  "path": "/api/v1/tasks/999999",
+  "errors": []
+}</pre></section><section><h2>N5 · HTTP 409</h2><pre>{
+  "timestamp": "2026-10-25T09:00:41.9694064",
+  "status": 409,
+  "error": "Conflict",
+  "message": "Ya existe una tarea registrada con el código: LAB-MVNWAVWQ",
+  "path": "/api/v1/tasks",
+  "errors": []
+}</pre></section><section><h2>N6 · HTTP 422</h2><pre>{
+  "timestamp": "2026-10-25T09:00:42.3054434",
+  "status": 422,
+  "error": "Unprocessable Entity",
+  "message": "No se puede editar una tarea que ya ha sido completada",
+  "path": "/api/v1/tasks/8",
+  "errors": []
+}</pre></section><section><h2>N7 · HTTP 405</h2><pre>{
+  "timestamp": "2026-10-25T09:00:42.4327877",
+  "status": 405,
+  "error": "Method Not Allowed",
+  "message": "El método HTTP PATCH no está soportado para esta ruta",
+  "path": "/api/v1/tasks/8",
+  "errors": []
+}</pre></section></div></section><section id="verification"><h1>Verificaciones y trazabilidad</h1><p>Pruebas Java registradas en la compilación anterior; consulta SQL y Git obtenidos durante esta captura. Las capturas anteriores siguen documentadas por sus fechas.</p><h2>Pruebas automatizadas</h2><pre>[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.94 s -- in ec.edu.espe.pa.taskgotchi.controller.BossControllerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.719 s -- in ec.edu.espe.pa.taskgotchi.controller.PetControllerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.513 s -- in ec.edu.espe.pa.taskgotchi.controller.TaskControllerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.102 s -- in ec.edu.espe.pa.taskgotchi.service.HabitServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.005 s -- in ec.edu.espe.pa.taskgotchi.service.PetServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.347 s -- in ec.edu.espe.pa.taskgotchi.service.TaskServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 32.31 s -- in ec.edu.espe.pa.taskgotchi.TaskFlowIntegrationTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:41 min
+</pre><h2>Lectura actual del dato persistido</h2><pre> id |       code       |               title               | estimated_hours | active 
+----+------------------+-----------------------------------+-----------------+--------
+  3 | PERSIST-20261025 | Verificar persistencia PostgreSQL |            1.00 | t
+(1 row)
+
+</pre><h2>Historial local de cambios</h2><pre>6d536d0 fase 7: registrar persistencia SQL pruebas HTTP y evidencias del juego
+83ae558 feat: agregar mundo 2D jugable y documentar el laboratorio
+12916ce feat: conectar aventura misiones habitos mascota y jefes con la API
+e56575a fase 6: hacer reproducible la coleccion Postman y verificar el flujo real
+88040a5 fase 5: devolver errores uniformes incluso en rutas inexistentes
+1a2de2f fase 4: unificar misiones jefes y recompensas transaccionales
+dcae24e fase 3: validar DTO y normalizar datos de misiones
+306f8e8 fase 2: definir entidades auditadas y busqueda JPA con control concurrente
+43c38cd fase 1: migrar a Spring Boot 4.1 y preparar PostgreSQL aislado
+</pre></section></html>

@@ -4,8 +4,8 @@ import ec.edu.espe.pa.taskgotchi.dto.DashboardSummaryResponse;
 import ec.edu.espe.pa.taskgotchi.dto.PetEventResponse;
 import ec.edu.espe.pa.taskgotchi.dto.PetResponse;
 import ec.edu.espe.pa.taskgotchi.dto.WeeklyStatsResponse;
+import ec.edu.espe.pa.taskgotchi.functional.TaskStatistics;
 import ec.edu.espe.pa.taskgotchi.mapper.PetMapper;
-import ec.edu.espe.pa.taskgotchi.entity.Habit;
 import ec.edu.espe.pa.taskgotchi.entity.Pet;
 import ec.edu.espe.pa.taskgotchi.entity.Task;
 import ec.edu.espe.pa.taskgotchi.entity.TaskStatus;
@@ -24,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -50,10 +49,7 @@ public class DashboardServiceImpl implements DashboardService {
         long overdueTasks = taskRepository.countByUserIdAndStatus(userId, TaskStatus.OVERDUE);
         long completedTasks = taskRepository.countByUserIdAndStatus(userId, TaskStatus.COMPLETED);
 
-        int maxStreak = habitRepository.findByUserId(userId).stream()
-                .mapToInt(Habit::getCurrentStreak)
-                .max()
-                .orElse(0);
+        int maxStreak = TaskStatistics.maxStreak(habitRepository.findByUserId(userId));
 
         PetResponse pet = petService.getPetStatus();
 
@@ -76,22 +72,23 @@ public class DashboardServiceImpl implements DashboardService {
         List<Task> completedThisWeek = taskRepository.findByUserIdAndStatusAndCompletedAtAfter(userId, TaskStatus.COMPLETED, startOfWeek);
         long habitsCompletedThisWeek = habitLogRepository.countByHabitUserIdAndDateGreaterThanEqual(userId, startOfWeekDate);
 
-        Map<String, Integer> tasksByDay = new HashMap<>();
-        for (DayOfWeek day : DayOfWeek.values()) {
-            tasksByDay.put(day.name(), 0);
-        }
+        // Agrupacion declarativa con Streams (groupingBy + summingInt)
+        Map<String, Integer> tasksByDay = TaskStatistics.countCompletedByDay(completedThisWeek);
 
-        for (Task task : completedThisWeek) {
-            if (task.getCompletedAt() != null) {
-                String dayName = task.getCompletedAt().getDayOfWeek().name();
-                tasksByDay.put(dayName, tasksByDay.getOrDefault(dayName, 0) + 1);
-            }
-        }
+        // reduce: XP total acumulado en la semana
+        int totalXpEarnedThisWeek = TaskStatistics.totalXpEarned(completedThisWeek);
+        // sorted + limit: tareas mas valiosas de la semana
+        List<String> topTasksByXp = TaskStatistics.topTasksByXp(completedThisWeek, 3);
+        // groupingBy + counting: distribucion por prioridad
+        Map<String, Long> tasksByPriority = TaskStatistics.countByPriorityName(completedThisWeek);
 
         return new WeeklyStatsResponse(
                 completedThisWeek.size(),
                 habitsCompletedThisWeek,
-                tasksByDay
+                tasksByDay,
+                totalXpEarnedThisWeek,
+                topTasksByXp,
+                tasksByPriority
         );
     }
 

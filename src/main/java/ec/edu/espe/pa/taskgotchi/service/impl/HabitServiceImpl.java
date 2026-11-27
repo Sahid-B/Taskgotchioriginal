@@ -15,6 +15,7 @@ import ec.edu.espe.pa.taskgotchi.repository.HabitRepository;
 import ec.edu.espe.pa.taskgotchi.repository.UserRepository;
 import ec.edu.espe.pa.taskgotchi.config.RequestIdFilter;
 import ec.edu.espe.pa.taskgotchi.event.HabitCheckedDomainEvent;
+import ec.edu.espe.pa.taskgotchi.functional.RewardRules;
 import ec.edu.espe.pa.taskgotchi.security.CurrentUserProvider;
 import ec.edu.espe.pa.taskgotchi.service.HabitService;
 import ec.edu.espe.pa.taskgotchi.service.PetInternalService;
@@ -135,10 +136,9 @@ public class HabitServiceImpl implements HabitService {
         habit = habitRepository.save(habit);
 
         // Otorgar recompensas a la mascota con bonificación por racha
-        int baseBonus = 15;
-        int streakBonus = Math.min(50, habit.getCurrentStreak() * 5); // Hasta +50 XP
-        int totalXp = baseBonus + streakBonus;
-        int totalCoins = 10;
+        // Composicion de funciones: racha -> bono -> bono acotado -> XP total
+        int totalXp = RewardRules.habitXp(habit.getCurrentStreak());
+        int totalCoins = RewardRules.habitCoins(habit.getCurrentStreak());
 
         RewardOutcome reward = petInternalService.addXpAndCoins(userId, totalXp, totalCoins,
                 "Completó hábito: " + habit.getName() + " (Racha: " + habit.getCurrentStreak() + " días)");

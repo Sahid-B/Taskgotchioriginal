@@ -15,6 +15,8 @@ import ec.edu.espe.pa.taskgotchi.repository.CategoryRepository;
 import ec.edu.espe.pa.taskgotchi.repository.TaskRepository;
 import ec.edu.espe.pa.taskgotchi.repository.UserRepository;
 import ec.edu.espe.pa.taskgotchi.event.TaskCompletedDomainEvent;
+import ec.edu.espe.pa.taskgotchi.functional.RewardRules;
+import ec.edu.espe.pa.taskgotchi.functional.TaskPredicates;
 import ec.edu.espe.pa.taskgotchi.security.CurrentUserProvider;
 import ec.edu.espe.pa.taskgotchi.service.PetInternalService;
 import ec.edu.espe.pa.taskgotchi.service.RewardOutcome;
@@ -132,18 +134,7 @@ public class TaskServiceImpl implements TaskService {
             task.setParentTask(parentTask);
         }
 
-        int xpReward = switch (request.difficulty()) {
-            case EASY -> 20;
-            case MEDIUM -> 50;
-            case HARD -> 100;
-        };
-        int coinReward = switch (request.difficulty()) {
-            case EASY -> 10;
-            case MEDIUM -> 25;
-            case HARD -> 60;
-        };
-        task.setXpReward(xpReward);
-        task.setCoinReward(coinReward);
+        RewardRules.applyTaskRewards(task);
         actualizarEstadoPorVencimiento(task);
 
         task = taskRepository.saveAndFlush(task);
@@ -211,18 +202,7 @@ public class TaskServiceImpl implements TaskService {
             task.setParentTask(null);
         }
 
-        int xpReward = switch (request.difficulty()) {
-            case EASY -> 20;
-            case MEDIUM -> 50;
-            case HARD -> 100;
-        };
-        int coinReward = switch (request.difficulty()) {
-            case EASY -> 10;
-            case MEDIUM -> 25;
-            case HARD -> 60;
-        };
-        task.setXpReward(xpReward);
-        task.setCoinReward(coinReward);
+        RewardRules.applyTaskRewards(task);
         actualizarEstadoPorVencimiento(task);
 
         task = taskRepository.saveAndFlush(task);
@@ -243,7 +223,7 @@ public class TaskServiceImpl implements TaskService {
         if (task.getStatus() == TaskStatus.COMPLETED) {
             return;
         }
-        boolean vencida = task.getDueDate() != null && task.getDueDate().isBefore(LocalDateTime.now());
+        boolean vencida = TaskPredicates.dueBefore(LocalDateTime.now()).test(task);
         task.setStatus(vencida ? TaskStatus.OVERDUE : TaskStatus.PENDING);
     }
 
@@ -258,7 +238,7 @@ public class TaskServiceImpl implements TaskService {
         if (task.getStatus() == TaskStatus.COMPLETED) {
             throw new BusinessRuleException("La tarea ya se encuentra completada");
         }
-        if (!Boolean.TRUE.equals(task.getActive())) {
+        if (TaskPredicates.IS_ACTIVE.negate().test(task)) {
             throw new BusinessRuleException("No se puede completar una tarea inactiva");
         }
 

@@ -1,6 +1,6 @@
 import React, { FormEvent, useEffect, useRef, useState } from 'react';
 import { api, SessionUser } from './api/client';
-import { Boss, Habit, PageResponse, Pet, PetEvent, Summary, Task, TaskRequest } from './types';
+import { Boss, Habit, PageResponse, Pet, PetEvent, Summary, Task, TaskRequest, WeeklyStats } from './types';
 import './styles.css';
 import { GameWorld } from './GameWorld';
 import { normalizeAvatar } from './avatar/avatar';
@@ -13,6 +13,7 @@ type View = 'play' | 'kitchen' | 'overview' | 'missions' | 'habits' | 'bosses' |
 type Modal = { kind: 'task'; task?: Task } | { kind: 'habit' } | { kind: 'boss' } | { kind: 'delete'; task: Task } | null;
 const labels = { EASY: 'Fácil', MEDIUM: 'Media', HARD: 'Difícil', LOW: 'Baja', HIGH: 'Alta', PENDING: 'Pendiente', OVERDUE: 'Vencida', COMPLETED: 'Completada' };
 const reward = { EASY: [20, 10], MEDIUM: [50, 25], HARD: [100, 60] };
+const PRIORITIES: ('HIGH' | 'MEDIUM' | 'LOW')[] = ['HIGH', 'MEDIUM', 'LOW'];
 const stages = { EGG: 'Huevo', BABY: 'Bebé', YOUNG: 'Joven', ADULT: 'Adulto', LEGENDARY: 'Legendario' };
 const views: [View, string, string][] = [['play', 'Mi mundo', 'home'], ['kitchen', 'Cocina', 'pot'], ['missions', 'Misiones', 'check'], ['habits', 'Hábitos', 'flame'], ['bosses', 'Jefes finales', 'sword'], ['journal', 'Bitácora', 'book'], ['overview', 'Mi progreso', 'spark']];
 const paths: Record<string, string> = {
@@ -52,6 +53,7 @@ function todayLocal() { return new Date().toLocaleDateString('en-CA'); }
 export const App: React.FC<{ user: SessionUser; onLogout: () => void }> = ({ user, onLogout }) => {
   const [view, setView] = useState<View>('play');
   const [summary, setSummary] = useState<Summary | null>(null);
+  const [weekly, setWeekly] = useState<WeeklyStats | null>(null);
   const [tasks, setTasks] = useState<PageResponse<Task> | null>(null);
   const [activeTask, setActiveTask] = useState<Task | undefined>();
   const [habits, setHabits] = useState<Habit[]>([]);
@@ -83,12 +85,13 @@ export const App: React.FC<{ user: SessionUser; onLogout: () => void }> = ({ use
   async function refresh() {
     setError('');
     try {
-      const [s, h, b, e, active] = await Promise.all([
+      const [s, h, b, e, active, w] = await Promise.all([
         api.get<Summary>('/dashboard/summary'), api.get<Habit[]>('/habits'),
         api.get<Boss[]>('/bosses'), api.get<PetEvent[]>('/dashboard/pet-history'),
-        api.get<PageResponse<Task>>('/tasks', {params:{page:0,size:100,status:'PENDING',sort:'id,desc'}})
+        api.get<PageResponse<Task>>('/tasks', {params:{page:0,size:100,status:'PENDING',sort:'id,desc'}}),
+        api.get<WeeklyStats>('/dashboard/weekly-stats')
       ]);
-      setSummary(s.data); setHabits(h.data); setBosses(b.data); setEvents(e.data);
+      setSummary(s.data); setHabits(h.data); setBosses(b.data); setEvents(e.data); setWeekly(w.data);
       setActiveTask(active.data.content.find(t => t.active));
       await loadTasks();
     } catch (e) { setError(errorMessage(e)); }
@@ -202,6 +205,14 @@ export const App: React.FC<{ user: SessionUser; onLogout: () => void }> = ({ use
               <div className="world-art"><div className="pixel-cloud c1"/><div className="pixel-cloud c2"/><div className="pixel-star">✧</div><div className="hills back"/><div className="hills front"/><div className="tree t1"/><div className="tree t2"/><div className="ground"/><div className="world-creature"><Creature pet={pet} large/></div><span className="world-level">LV {level}</span>{celebrate && <span className="reward-pop">¡MISIÓN CUMPLIDA!</span>}</div>
             </section>
             <section className="overview-stats" aria-label="Tu progreso"><div><span className="stat-icon mint"><Icon name="check"/></span><div><span>Misiones cumplidas</span><strong>{summary?.completedTasks ?? 0}<small>pasos hacia tu meta</small></strong></div></div><div><span className="stat-icon peach"><Icon name="flame"/></span><div><span>Mejor racha actual</span><strong>{summary?.currentStreak ?? 0}<small>días de constancia</small></strong></div></div><div><span className="stat-icon lilac"><Icon name="spark"/></span><div><span>Experiencia total</span><strong>{pet.xp}<small>XP ganados</small></strong></div></div></section>
+            {weekly && <section className="weekly-stats" aria-label="Tu semana en números">
+              <div className="section-heading"><div><h2>Tu semana en números</h2><p>Calculado por el servidor con tus misiones completadas desde el lunes.</p></div><span className="count">{weekly.completedTasksThisWeek}</span></div>
+              <div className="weekly-xp"><span className="stat-icon lilac"><Icon name="spark"/></span><div><span>XP semanal por tareas</span><strong>{weekly.totalXpEarnedThisWeek}<small>experiencia ganada esta semana</small></strong></div></div>
+              <div className="weekly-columns">
+                <div className="weekly-block"><h3>Tus 3 mejores misiones</h3>{weekly.topTasksByXp.length ? <ol className="weekly-top">{weekly.topTasksByXp.map((title, i) => <li key={title + i}><b>{i + 1}</b><span>{title}</span></li>)}</ol> : <p className="weekly-empty">Completa una misión para ver tu ranking.</p>}</div>
+                <div className="weekly-block"><h3>Distribución por prioridad</h3>{PRIORITIES.some(key => weekly.tasksByPriority[key]) ? <div className="weekly-priority">{PRIORITIES.map(key => { const value = weekly.tasksByPriority[key] ?? 0; return <label key={key}>{labels[key]}<progress max={weekly.completedTasksThisWeek || 1} value={value} aria-label={'Prioridad ' + labels[key]}/><b>{value}</b></label>; })}</div> : <p className="weekly-empty">Aún no hay misiones completadas esta semana.</p>}</div>
+              </div>
+            </section>}
           </>}
           {(view === 'overview' || view === 'missions') && <section className="missions-section">
             <div className="section-heading"><div><h2>{view === 'overview' ? 'Tus próximas misiones' : 'Todas tus misiones'}<span className="count">{tasks?.page.totalElements || 0}</span></h2><p>Elige una, concéntrate y celebra el avance.</p></div>{view === 'overview' && <button className="text-button" onClick={() => setView('missions')}>Ver todas <Icon name="arrow" size={16}/></button>}</div>

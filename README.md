@@ -91,6 +91,13 @@ flowchart LR
         S --> R[Repositories]
         A[Aspectos<br/>rendimiento y auditoría] -.-> S
     end
+    subgraph RX[API reactiva WebFlux + Netty :8081]
+        N[Rutas y handler] --> Q[Consultas R2DBC]
+        E[Bus de eventos] -->|SSE| N
+    end
+    A -.->|eventos| E
+    N -->|WebClient| C
+    Q --> DB
     R --> DB[(PostgreSQL 16<br/>:5433)]
 ```
 
@@ -102,11 +109,17 @@ flowchart LR
 - **Interceptor:** auditoría HTTP de las acciones que modifican datos.
 - **Aspectos (AOP):** medición del rendimiento de los servicios y auditoría de negocio con `@Auditable` para recompensas, jefes y mascota.
 
+### API reactiva y programación avanzada
+- **WebFlux + Netty** en el puerto 8081: lectura de misiones con **R2DBC** y eventos del juego en vivo por **SSE**.
+- **CompletableFuture**, programación funcional y Streams en el panel de estadísticas.
+- Qué concepto está en qué archivo: [`docs/PROGRAMACION_AVANZADA.md`](docs/PROGRAMACION_AVANZADA.md).
+
 ## Stack tecnológico
 
 | Capa | Tecnología |
 |---|---|
 | Backend | Java 21, Spring Boot 4.1, Spring MVC, Spring Data JPA, Bean Validation, Spring AOP |
+| API reactiva | Spring WebFlux, Project Reactor, Netty, WebClient, R2DBC, SSE |
 | Seguridad | Spring Security, JWT, rate limiting en autenticación |
 | Base de datos | PostgreSQL 16 (perfil `h2` en memoria para demos y CI) |
 | Documentación API | springdoc-openapi (Swagger UI) |
@@ -125,7 +138,9 @@ Taskgotchioriginal/
 │   ├── dto/             # Objetos de petición y respuesta
 │   ├── entity/          # Entidades JPA y enums
 │   ├── exception/       # Excepciones y manejador global
+│   ├── functional/      # Reglas puras, predicados y estadísticas con Streams
 │   ├── mapper/          # Conversión entidad ↔ DTO
+│   ├── reactive/        # API WebFlux: Netty, R2DBC, WebClient, eventos SSE
 │   ├── repository/      # Repositorios Spring Data
 │   ├── security/        # JWT, usuario autenticado, rate limit
 │   └── service/         # Lógica de negocio e implementaciones
@@ -168,6 +183,7 @@ Para detener: `Ctrl + C` en cada terminal y luego `docker stop taskgotchi-postgr
 |---|---|---|
 | Interfaz web | http://localhost:5173 | — |
 | Backend | http://localhost:8080 | `SERVER_PORT` |
+| API reactiva | http://localhost:8081/api/v1/reactive | `REACTIVE_PORT` |
 | PostgreSQL | `localhost:5433` | `DB_PORT` |
 | Swagger UI | http://localhost:8080/swagger-ui/index.html | — |
 
@@ -183,6 +199,7 @@ El frontend apunta al backend con `VITE_API_BASE_URL`.
 | `AUTH_RATE_LIMIT_MAX` | Intentos permitidos de login/registro | `10` |
 | `AUTH_RATE_LIMIT_WINDOW_SECONDS` | Ventana del límite | `60` |
 | `DEV_USER_PASSWORD` | Contraseña del usuario de desarrollo `devstudent` | — |
+| `R2DBC_URL` | Conexión reactiva; defínela si cambias `SPRING_DATASOURCE_URL` | Se arma con `DB_HOST`, `DB_PORT` y `DB_NAME` |
 | `SLOW_REQUEST_MS` / `SLOW_METHOD_MS` | Umbrales para registrar peticiones y métodos lentos | `1000` / `500` |
 
 ## API
@@ -197,6 +214,17 @@ Todas las rutas bajo `/api/v1/**` requieren `Authorization: Bearer <token>`, sal
 | `PUT` | `/api/v1/tasks/{id}` | Actualizar una misión |
 | `DELETE` | `/api/v1/tasks/{id}` | Eliminar una misión (`204`) |
 | `PATCH` | `/api/v1/tasks/{id}/complete` | Completar y entregar las recompensas una sola vez |
+| `GET` | `/api/v1/dashboard/overview` | Panel completo, calculado en paralelo |
+| `GET` | `/api/v1/dashboard/productivity` | XP ganada, cumplimiento y misiones urgentes |
+
+En el puerto 8081, con el mismo token (no aparecen en Swagger UI):
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/v1/reactive/tasks` | Misiones con R2DBC; filtro opcional `?status=` |
+| `GET` | `/api/v1/reactive/tasks/{id}` | Consultar una misión |
+| `GET` | `/api/v1/reactive/summary` | Misiones por estado y mascota |
+| `GET` | `/api/v1/reactive/events` | Eventos en vivo (SSE) |
 
 Los errores usan un formato uniforme con los códigos `400`, `401`, `404`, `405`, `409`, `422` y `429`. Una misión completada no se puede editar, y una inactiva no se puede completar.
 

@@ -1,4 +1,7 @@
 spring:
+  main:
+    # Con WebMVC y WebFlux a la vez, la API principal sigue en Tomcat. WebFlux va en ReactiveServer (Netty).
+    web-application-type: servlet
   autoconfigure:
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   application:
@@ -44,6 +47,10 @@ taskgotchi:
     slow-method-ms: ${SLOW_METHOD_MS:500}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  reactive:
+    port: ${REACTIVE_PORT:8081}
+    r2dbc-url: ${R2DBC_URL:r2dbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:taskgotchidb}}
+    r2dbc-pool-size: 5
   tasks:
     overdue-check-ms: ${TASK_OVERDUE_CHECK_MS:60000}
   pet:
@@ -77,3 +84,6 @@ spring:
       path: /h2-console
   jpa:
     database-platform: org.hibernate.dialect.H2Dialect
+taskgotchi:
+  reactive:
+    r2dbc-url: r2dbc:h2:mem:///taskgotchidb?options=DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE

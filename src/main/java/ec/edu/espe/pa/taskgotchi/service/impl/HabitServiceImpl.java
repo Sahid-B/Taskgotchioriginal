@@ -6,6 +6,7 @@ import ec.edu.espe.pa.taskgotchi.dto.HabitRequest;
 import ec.edu.espe.pa.taskgotchi.dto.HabitResponse;
 import ec.edu.espe.pa.taskgotchi.exception.BusinessRuleException;
 import ec.edu.espe.pa.taskgotchi.exception.ResourceNotFoundException;
+import ec.edu.espe.pa.taskgotchi.functional.RewardRules;
 import ec.edu.espe.pa.taskgotchi.mapper.HabitMapper;
 import ec.edu.espe.pa.taskgotchi.entity.Habit;
 import ec.edu.espe.pa.taskgotchi.entity.HabitLog;
@@ -128,9 +129,7 @@ public class HabitServiceImpl implements HabitService {
         habit = habitRepository.save(habit);
 
         // Otorgar recompensas a la mascota con bonificación por racha
-        int baseBonus = 15;
-        int streakBonus = Math.min(50, habit.getCurrentStreak() * 5); // Hasta +50 XP
-        int totalXp = baseBonus + streakBonus;
+        int totalXp = RewardRules.HABIT_XP.apply(habit.getCurrentStreak());
         int totalCoins = 10;
 
         petInternalService.addXpAndCoins(userId, totalXp, totalCoins, "Completó hábito: " + habit.getName() + " (Racha: " + habit.getCurrentStreak() + " días)");

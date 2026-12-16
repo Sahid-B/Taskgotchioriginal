@@ -1,0 +1,4 @@
+# Solo para pruebas: puerto libre al azar, porque cada contexto de Spring arranca su propio Netty.
+taskgotchi:
+  reactive:
+    port: 0

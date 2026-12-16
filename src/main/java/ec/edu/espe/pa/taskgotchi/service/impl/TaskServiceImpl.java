@@ -7,6 +7,8 @@ import ec.edu.espe.pa.taskgotchi.dto.TaskResponse;
 import ec.edu.espe.pa.taskgotchi.exception.BusinessRuleException;
 import ec.edu.espe.pa.taskgotchi.exception.DuplicateResourceException;
 import ec.edu.espe.pa.taskgotchi.exception.ResourceNotFoundException;
+import ec.edu.espe.pa.taskgotchi.functional.Reward;
+import ec.edu.espe.pa.taskgotchi.functional.RewardRules;
 import ec.edu.espe.pa.taskgotchi.mapper.TaskMapper;
 import ec.edu.espe.pa.taskgotchi.entity.*;
 import ec.edu.espe.pa.taskgotchi.repository.BossRepository;
@@ -125,18 +127,9 @@ public class TaskServiceImpl implements TaskService {
             task.setParentTask(parentTask);
         }
 
-        int xpReward = switch (request.difficulty()) {
-            case EASY -> 20;
-            case MEDIUM -> 50;
-            case HARD -> 100;
-        };
-        int coinReward = switch (request.difficulty()) {
-            case EASY -> 10;
-            case MEDIUM -> 25;
-            case HARD -> 60;
-        };
-        task.setXpReward(xpReward);
-        task.setCoinReward(coinReward);
+        Reward reward = RewardRules.TASK_REWARD.apply(request.difficulty());
+        task.setXpReward(reward.xp());
+        task.setCoinReward(reward.coins());
         actualizarEstadoPorVencimiento(task);
 
         task = taskRepository.saveAndFlush(task);
@@ -204,18 +197,9 @@ public class TaskServiceImpl implements TaskService {
             task.setParentTask(null);
         }
 
-        int xpReward = switch (request.difficulty()) {
-            case EASY -> 20;
-            case MEDIUM -> 50;
-            case HARD -> 100;
-        };
-        int coinReward = switch (request.difficulty()) {
-            case EASY -> 10;
-            case MEDIUM -> 25;
-            case HARD -> 60;
-        };
-        task.setXpReward(xpReward);
-        task.setCoinReward(coinReward);
+        Reward reward = RewardRules.TASK_REWARD.apply(request.difficulty());
+        task.setXpReward(reward.xp());
+        task.setCoinReward(reward.coins());
         actualizarEstadoPorVencimiento(task);
 
         task = taskRepository.saveAndFlush(task);

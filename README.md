@@ -91,6 +91,13 @@ flowchart LR
         S --> R[Repositories]
         A[Aspectos<br/>rendimiento y auditoría] -.-> S
     end
+    subgraph RX[API reactiva WebFlux + Netty :8081]
+        N[Rutas y handler] --> Q[Consultas R2DBC]
+        E[Bus de eventos] -->|SSE| N
+    end
+    A -.->|eventos| E
+    N -->|WebClient| C
+    Q --> DB
     R --> DB[(PostgreSQL 16<br/>:5433)]
 ```
 
@@ -102,11 +109,22 @@ flowchart LR
 - **Interceptor:** auditoría HTTP de las acciones que modifican datos.
 - **Aspectos (AOP):** medición del rendimiento de los servicios y auditoría de negocio con `@Auditable` para recompensas, jefes y mascota.
 
+### API reactiva y programación avanzada
+- **WebFlux + Netty** en el puerto 8081: lectura de misiones con **R2DBC** y eventos del juego en vivo por **SSE**.
+- **CompletableFuture**, programación funcional y Streams en el panel de estadísticas.
+- Qué concepto está en qué archivo: [`docs/PROGRAMACION_AVANZADA.md`](docs/PROGRAMACION_AVANZADA.md).
+
+La interfaz React actual consume la API MVC. Los endpoints reactivos y el canal SSE
+están disponibles para clientes autenticados en el puerto 8081, pero todavía no
+están conectados a las pantallas de React. Para un despliegue se debe configurar
+el acceso a ese segundo puerto; el proxy de desarrollo actual dirige `/api` a MVC.
+
 ## Stack tecnológico
 
 | Capa | Tecnología |
 |---|---|
 | Backend | Java 21, Spring Boot 4.1, Spring MVC, Spring Data JPA, Bean Validation, Spring AOP |
+| API reactiva | Spring WebFlux, Project Reactor, Netty, WebClient, R2DBC, SSE |
 | Seguridad | Spring Security, JWT, rate limiting en autenticación |
 | Base de datos | PostgreSQL 16 (perfil `h2` en memoria para demos y CI) |
 | Documentación API | springdoc-openapi (Swagger UI) |
@@ -125,7 +143,9 @@ Taskgotchioriginal/
 │   ├── dto/             # Objetos de petición y respuesta
 │   ├── entity/          # Entidades JPA y enums
 │   ├── exception/       # Excepciones y manejador global
+│   ├── functional/      # Reglas puras, predicados y estadísticas con Streams
 │   ├── mapper/          # Conversión entidad ↔ DTO
+│   ├── reactive/        # API WebFlux: Netty, R2DBC, WebClient, eventos SSE
 │   ├── repository/      # Repositorios Spring Data
 │   ├── security/        # JWT, usuario autenticado, rate limit
 │   └── service/         # Lógica de negocio e implementaciones
@@ -168,6 +188,7 @@ Para detener: `Ctrl + C` en cada terminal y luego `docker stop taskgotchi-postgr
 |---|---|---|
 | Interfaz web | http://localhost:5173 | — |
 | Backend | http://localhost:8080 | `SERVER_PORT` |
+| API reactiva | http://localhost:8081/api/v1/reactive | `REACTIVE_PORT` |
 | PostgreSQL | `localhost:5433` | `DB_PORT` |
 | Swagger UI | http://localhost:8080/swagger-ui/index.html | — |
 
@@ -183,6 +204,7 @@ El frontend apunta al backend con `VITE_API_BASE_URL`.
 | `AUTH_RATE_LIMIT_MAX` | Intentos permitidos de login/registro | `10` |
 | `AUTH_RATE_LIMIT_WINDOW_SECONDS` | Ventana del límite | `60` |
 | `DEV_USER_PASSWORD` | Contraseña del usuario de desarrollo `devstudent` | — |
+| `R2DBC_URL` | Conexión reactiva; defínela si cambias `SPRING_DATASOURCE_URL` | Se arma con `DB_HOST`, `DB_PORT` y `DB_NAME` |
 | `SLOW_REQUEST_MS` / `SLOW_METHOD_MS` | Umbrales para registrar peticiones y métodos lentos | `1000` / `500` |
 
 ## API
@@ -197,6 +219,17 @@ Todas las rutas bajo `/api/v1/**` requieren `Authorization: Bearer <token>`, sal
 | `PUT` | `/api/v1/tasks/{id}` | Actualizar una misión |
 | `DELETE` | `/api/v1/tasks/{id}` | Eliminar una misión (`204`) |
 | `PATCH` | `/api/v1/tasks/{id}/complete` | Completar y entregar las recompensas una sola vez |
+| `GET` | `/api/v1/dashboard/overview` | Panel completo, calculado en paralelo |
+| `GET` | `/api/v1/dashboard/productivity` | XP ganada, cumplimiento y misiones urgentes |
+
+En el puerto 8081, con el mismo token (no aparecen en Swagger UI):
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/v1/reactive/tasks` | Misiones con R2DBC; filtro opcional `?status=` |
+| `GET` | `/api/v1/reactive/tasks/{id}` | Consultar una misión |
+| `GET` | `/api/v1/reactive/summary` | Misiones por estado y mascota |
+| `GET` | `/api/v1/reactive/events` | Eventos en vivo (SSE) |
 
 Los errores usan un formato uniforme con los códigos `400`, `401`, `404`, `405`, `409`, `422` y `429`. Una misión completada no se puede editar, y una inactiva no se puede completar.
 
@@ -249,7 +282,36 @@ Configuración del ejecutor `taskgotchiExecutor`: `corePoolSize=2`, `maxPoolSize
 
 **Limitaciones:** `CallerRunsPolicy` puede ejecutar trabajo secundario en el hilo llamador cuando se satura la cola, aumentando la latencia de la respuesta. Los eventos publicados en memoria no sobreviven a una caída abrupta del proceso antes de persistir/procesar sus efectos; este mecanismo no sustituye un outbox transaccional (el estado de efectos procesados/fallidos sí se persiste para idempotencia y reproceso dentro del sistema).
 
-## Bitácora breve de cambios y validaciones
+## Validación de la integración de upstream — 17 de diciembre de 2026
+
+Base local `8ea48ee` integrada con `upstream/main` (`92540b4`). Se conserva el
+procesamiento post-commit, la idempotencia, los reintentos y la propagación de
+contexto originales, junto con la API reactiva, el dashboard asíncrono y los mundos.
+El dashboard usa `taskgotchiExecutor`; el aspecto de rendimiento conserva hilo,
+resultado y error, y mide la terminación real de `CompletableFuture` y `Mono`.
+
+Validaciones ejecutadas en Windows con JDK 21:
+
+- ` .\mvnw.cmd --no-transfer-progress clean test`: **92 pruebas, 0 fallos, 0 errores,
+  0 omitidas; BUILD SUCCESS**. Incluye las cinco pruebas de integración reactiva y
+  cuatro regresiones nuevas del aspecto. La prueba de seguridad espera la auditoría
+  post-commit de su propio `requestId`; la prueba de cocina usa fechas dentro del
+  intervalo de desgaste, conservando sus resultados esperados.
+- `npm.cmd --prefix frontend run build`: TypeScript y compilación Vite correctos.
+- Aplicación en perfil H2: nueve comprobaciones HTTP de MVC, proxy Vite, R2DBC,
+  JWT, aislamiento, SSE, WebClient y overview. En el navegador se verificaron el
+  inicio de sesión, el mundo pixel art, la finalización de una misión, el aumento
+  de XP/monedas y el cierre de sesión. La lectura R2DBC confirmó el cambio hecho
+  desde React. Los servidores temporales se detuvieron al terminar.
+
+Los 19 YAML sin seguimiento de `postman/collections/` y `postman/environments/`
+son una exportación del laboratorio anterior sin autenticación JWT. Se conservan
+localmente y no se incorporan al merge; la colección JSON versionada ya incluye
+autenticación. Esta validación no ejecutó Newman, PostgreSQL/Docker ni el despliegue
+remoto, y no añadió consumo de SSE a React ni publicó cambios en GitHub.
+Los registros de ejecución permanecen en `.local/integration-*` (ignorados por Git).
+
+## Bitácora breve de cambios y validaciones previas a la integración
 - **Implementación:** `AsyncConfig` (executor + propagación/restauración de MDC/SecurityContext), eventos de dominio inmutables, listener `AFTER_COMMIT` + `@Async`, coordinador con idempotencia/reintentos/fallos persistidos, procesador secundario con transacciones nuevas, publicación desde `TaskServiceImpl.completeTask` y `HabitServiceImpl.checkHabit`, auditoría de negocio confirmada movida a procesamiento post-commit, adaptación de observabilidad (tiempos principal/secundario, hilo, resultado/errores).
 - **Validaciones ejecutadas (entorno local, Windows, perfil H2 en pruebas):** `TaskServiceTest,HabitServiceTest,PetServiceTest,AuditInterceptorTest` (11 pruebas, OK), `AsyncProcessingIntegrationTest` (4 pruebas, OK: recompensas confirmadas + efectos post-commit en otro hilo, rollback sin efectos secundarios, fallo secundario sin pérdida de recompensas y registro de fallo, reintento idempotente con `requestId/userId` preservados), `TaskFlowIntegrationTest` (1 prueba, OK, contrato y no duplicación de recompensas).
 - **No ejecutado en este entorno por alcance/tiempo:** suite completa `mvnw test` sin filtro, `frontend build`, Newman/lab (`npm.cmd --prefix tools run lab`). No se afirma que hayan pasado. Pasos para demostración: completar una misión (`PATCH /api/v1/tasks/{id}/complete`) y observar respuesta inmediata con recompensas; revisar logs `Procesamiento secundario`/`BUSINESS`/`NOTIFICATION` y tabla `async_processed_effects` para evidenciar post-commit, hilo `tg-async-*`, `requestId` y estado de efectos.

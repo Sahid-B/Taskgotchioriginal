@@ -14,9 +14,11 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Bloqueo de accesos (JWT), aislamiento entre usuarios, límite de intentos y aspectos AOP. */
@@ -78,10 +80,18 @@ class SecurityIntegrationTest {
         assertEquals(200, call("GET", "/api/v1/tasks/" + id, null, alice, null).statusCode());
         assertEquals(404, call("GET", "/api/v1/tasks/" + id, null, bob, null).statusCode());
         assertEquals(404, call("PATCH", "/api/v1/tasks/" + id + "/complete", null, bob, null).statusCode());
-        assertEquals(200, call("PATCH", "/api/v1/tasks/" + id + "/complete", null, alice, null).statusCode());
+        var completed = call("PATCH", "/api/v1/tasks/" + id + "/complete", null, alice, null);
+        assertEquals(200, completed.statusCode());
+        String requestId = completed.headers().firstValue("X-Request-Id").orElseThrow();
 
-        // Aspecto de auditoría de negocio (AOP): evento, IDs y recompensa interna.
-        assertThat(output).contains("event=TASK_COMPLETED").contains("args={id=" + id + "}").contains("event=REWARD_GRANTED");
+        // La auditoría confirmada se registra después del commit, en otro hilo.
+        // Esperar los dos eventos de ESTA petición evita confundirlos con el intento ajeno fallido.
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
+            var lines = output.getAll().lines().filter(line -> line.contains(requestId)).toList();
+            assertThat(lines).anySatisfy(line -> assertThat(line).contains("event=TASK_COMPLETED",
+                    "args={id=" + id + "}", "status=COMPLETED"));
+            assertThat(lines).anySatisfy(line -> assertThat(line).contains("event=REWARD_GRANTED"));
+        });
         assertThat(output).contains("event=TASK_COMPLETED user=").contains("result=FAILED reason=ResourceNotFoundException");
     }
 }

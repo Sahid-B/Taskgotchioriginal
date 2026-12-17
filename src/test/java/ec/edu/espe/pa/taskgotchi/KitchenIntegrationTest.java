@@ -162,19 +162,21 @@ class KitchenIntegrationTest {
         preparePet(100, 95);
         assertEquals(200, buy("STAR_CANDY", 2).statusCode());
         var pet = pets.findById(petId).orElseThrow();
-        pet.setLastUpdatedAt(java.time.LocalDateTime.now().minusHours(2));
+        // Dentro del intervalo de dos horas completas, lejos del borde que puede
+        // variar por la precisión del reloj y del timestamp persistido.
+        pet.setLastUpdatedAt(java.time.LocalDateTime.now().minusHours(2).minusMinutes(1));
         pets.save(pet);
         var pantry = json.readTree(call("GET", "/api/v1/kitchen/pantry", null).body());
         assertEquals(85, pantry.get("pet").get("hunger").asInt());
         pet = pets.findById(petId).orElseThrow();
-        pet.setLastUpdatedAt(java.time.LocalDateTime.now().minusHours(1));
+        pet.setLastUpdatedAt(java.time.LocalDateTime.now().minusHours(1).minusMinutes(1));
         pets.save(pet);
         assertEquals(80, json.readTree(buy("APPLE", 1).body()).get("pet").get("hunger").asInt());
         pet = pets.findById(petId).orElseThrow();
         pet.setHunger(100);
         pet.setMood(99);
         pet.setEnergy(99);
-        pet.setLastUpdatedAt(java.time.LocalDateTime.now().minusHours(1));
+        pet.setLastUpdatedAt(java.time.LocalDateTime.now().minusHours(1).minusMinutes(1));
         pets.save(pet);
         var state = json.readTree(feed("STAR_CANDY").body());
         assertEquals(100, state.get("pet").get("hunger").asInt());

@@ -2,6 +2,7 @@ package ec.edu.espe.pa.taskgotchi.config;
 
 import ec.edu.espe.pa.taskgotchi.security.AuthRateLimitFilter;
 import ec.edu.espe.pa.taskgotchi.security.JsonSecurityErrorHandler;
+import jakarta.servlet.DispatcherType;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.web.filter.CorsFilter;
 import ec.edu.espe.pa.taskgotchi.security.JwtAuthenticationFilter;
@@ -53,6 +54,9 @@ public class SecurityConfig {
                 .referrerPolicy(referrer -> referrer.policy(
                     org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
             .authorizeHttpRequests(auth -> auth
+                // Los endpoints que devuelven CompletableFuture retoman la petición en un despacho interno
+                // (ASYNC) que ya pasó por el control de acceso al entrar; el cliente no puede provocarlo.
+                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/v1/auth/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()

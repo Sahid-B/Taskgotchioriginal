@@ -41,6 +41,10 @@ public final class RewardRules {
     public static final Function<TaskDifficulty, Integer> COIN_REWARD =
             difficulty -> COINS_BY_DIFFICULTY.getOrDefault(difficulty, 20);
 
+    /** XP y monedas de una misión según su dificultad. */
+    public static final Function<TaskDifficulty, Reward> TASK_REWARD = difficulty ->
+            new Reward(XP_REWARD.apply(difficulty), COIN_REWARD.apply(difficulty));
+
     /** ToIntFunction: lee la dificultad de la tarea y devuelve su XP. */
     public static final ToIntFunction<Task> TASK_XP =
             task -> XP_REWARD.apply(task.getDifficulty());
@@ -61,22 +65,34 @@ public final class RewardRules {
 
     /** XP base de un habito cumplido. */
     private static final int HABIT_BASE_XP = 15;
+    /** XP por dia de racha. */
+    private static final int XP_PER_STREAK_DAY = 5;
     /** Tope del bono por racha. */
     private static final int MAX_STREAK_BONUS = 50;
 
     /** IntUnaryOperator: racha -> bono bruto (5 XP por dia). */
-    public static final IntUnaryOperator STREAK_BONUS = streak -> streak * 5;
+    public static final IntUnaryOperator STREAK_BONUS = streak -> streak * XP_PER_STREAK_DAY;
 
     /** IntUnaryOperator: aplica el tope maximo al bono. */
     public static final IntUnaryOperator CAP_BONUS = bonus -> Math.min(MAX_STREAK_BONUS, bonus);
 
-    /**
-     * Composicion de funciones: racha -> bono -> bono acotado -> XP total del habito.
-     * Equivale a 15 + min(50, racha * 5).
-     */
-    public static final IntUnaryOperator HABIT_XP = STREAK_BONUS
+    @FunctionalInterface
+    public interface IntFunctionOperator extends Function<Integer, Integer>, IntUnaryOperator {
+        @Override
+        default Integer apply(Integer value) {
+            return applyAsInt(value);
+        }
+    }
+
+    private static final IntUnaryOperator HABIT_XP_CHAIN = STREAK_BONUS
             .andThen(CAP_BONUS)
             .andThen(bonus -> HABIT_BASE_XP + bonus);
+
+    /**
+     * Composición de funciones: racha -> bono -> bono acotado (50) -> XP total del hábito.
+     * Equivale a 15 + min(50, racha * 5).
+     */
+    public static final IntFunctionOperator HABIT_XP = HABIT_XP_CHAIN::applyAsInt;
 
     /** Monedas fijas por habito cumplido. */
     public static final IntUnaryOperator HABIT_COINS = streak -> 10;

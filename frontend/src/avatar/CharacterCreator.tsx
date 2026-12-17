@@ -18,8 +18,7 @@ export function CharacterPreview({ avatar, size = 1 }: { avatar: Avatar; size?: 
     function draw(time: number) {
       ctx!.clearRect(0, 0, PREVIEW_W, PREVIEW_H);
       ctx!.fillStyle = '#cfe0c2'; ctx!.fillRect(30, 148, 100, 6);
-      const bob = reduced ? 0 : Math.round(Math.sin(time / 400));
-      drawCharacter(ctx!, PREVIEW_W / 2, 150 + bob, latest.current, 1, 0, 3);
+      drawCharacter(ctx!, PREVIEW_W / 2, 150, latest.current, 1, 0, 2, reduced ? undefined : { time: time / 1000, walking: false, airborne: false, land: 0 });
       frame = reduced ? 0 : requestAnimationFrame(draw);
     }
     frame = requestAnimationFrame(draw);

@@ -1,6 +1,6 @@
 import React, { FormEvent, useEffect, useRef, useState } from 'react';
 import { api, SessionUser } from './api/client';
-import { Boss, Habit, PageResponse, Pet, PetEvent, Summary, Task, TaskRequest, WeeklyStats } from './types';
+import { Pet, Task, TaskRequest } from './types';
 import './styles.css';
 import { GameWorld } from './GameWorld';
 import { normalizeAvatar } from './avatar/avatar';
@@ -8,6 +8,7 @@ import { AvatarEditor } from './avatar/AvatarEditor';
 import { MinigameArcade } from './minigames/MinigameArcade';
 import { PixelIcon } from './minigames/PixelIcon';
 import { Kitchen } from './kitchen/Kitchen';
+import { useAdventure } from './useAdventure';
 
 type View = 'play' | 'kitchen' | 'overview' | 'missions' | 'habits' | 'bosses' | 'journal';
 type Modal = { kind: 'task'; task?: Task } | { kind: 'habit' } | { kind: 'boss' } | { kind: 'delete'; task: Task } | null;
@@ -50,18 +51,9 @@ function errorMessage(error: unknown): string {
   return data ? [data.message, ...(data.errors || [])].filter(Boolean).join(' · ') : 'No se pudo conectar con el servidor. Comprueba que el backend esté encendido.';
 }
 function todayLocal() { return new Date().toLocaleDateString('en-CA'); }
-export const App: React.FC<{ user: SessionUser; onLogout: () => void }> = ({ user, onLogout }) => {
+export const App: React.FC<{ user: SessionUser; token: string; onLogout: () => void }> = ({ user, token, onLogout }) => {
   const [view, setView] = useState<View>('play');
-  const [summary, setSummary] = useState<Summary | null>(null);
-  const [weekly, setWeekly] = useState<WeeklyStats | null>(null);
-  const [tasks, setTasks] = useState<PageResponse<Task> | null>(null);
-  const [activeTask, setActiveTask] = useState<Task | undefined>();
-  const [habits, setHabits] = useState<Habit[]>([]);
-  const [bosses, setBosses] = useState<Boss[]>([]);
-  const [events, setEvents] = useState<PetEvent[]>([]);
-  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
   const [toast, setToast] = useState('');
   const [celebrate, setCelebrate] = useState(false);
   const [modal, setModal] = useState<Modal>(null);
@@ -76,29 +68,14 @@ export const App: React.FC<{ user: SessionUser; onLogout: () => void }> = ({ use
   const [running, setRunning] = useState(false);
   const firstInput = useRef<HTMLInputElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
-
-  async function loadTasks() {
-    const params = { page, size: 6, sort: 'id,desc', ...(query && { title: query }), ...(status && { status }) };
-    const response = await api.get<PageResponse<Task>>('/tasks', { params });
-    setTasks(response.data);
-  }
-  async function refresh() {
-    setError('');
-    try {
-      const [s, h, b, e, active, w] = await Promise.all([
-        api.get<Summary>('/dashboard/summary'), api.get<Habit[]>('/habits'),
-        api.get<Boss[]>('/bosses'), api.get<PetEvent[]>('/dashboard/pet-history'),
-        api.get<PageResponse<Task>>('/tasks', {params:{page:0,size:100,status:'PENDING',sort:'id,desc'}}),
-        api.get<WeeklyStats>('/dashboard/weekly-stats')
-      ]);
-      setSummary(s.data); setHabits(h.data); setBosses(b.data); setEvents(e.data); setWeekly(w.data);
-      setActiveTask(active.data.content.find(t => t.active));
-      await loadTasks();
-    } catch (e) { setError(errorMessage(e)); }
-    finally { setLoading(false); }
-  }
-  useEffect(() => { void refresh(); }, []);
-  useEffect(() => { if (!loading) void loadTasks().catch(e => setError(errorMessage(e))); }, [page, query, status]);
+  const { data, loading, error, setError, refresh, connection, revision } = useAdventure(token, user.id,
+    { page, query, status, analytics: view === 'overview' });
+  const summary = data?.summary, weekly = data?.weeklyStats, tasks = data?.tasks;
+  const activeTask = data?.activeTask, habits = data?.habits ?? [], bosses = data?.bosses ?? [], events = data?.events ?? [];
+  const productivity = data?.productivity;
+  useEffect(() => {
+    if (tasks && page > 0 && page >= tasks.page.totalPages) setPage(Math.max(0, tasks.page.totalPages - 1));
+  }, [tasks, page]);
   useEffect(() => { if (!toast) return; const id = window.setTimeout(() => setToast(''), 5500); return () => window.clearTimeout(id); }, [toast]);
   useEffect(() => { if (!celebrate) return; const id = window.setTimeout(() => setCelebrate(false), 1800); return () => window.clearTimeout(id); }, [celebrate]);
   useEffect(() => {
@@ -188,23 +165,29 @@ export const App: React.FC<{ user: SessionUser; onLogout: () => void }> = ({ use
       <button className="customize-link" onClick={() => setEditingAvatar(true)}><PixelIcon name="shirt" size={13}/> Personalizar personaje</button>
     </aside>
     <main className="main-shell">
-      <header className="topbar"><img className="topbar-logo" src="/logo-mascot.png" alt="Taskgotchi" width={34} height={34}/><div className="breadcrumb">Mi espacio <span>/</span> {views.find(v => v[0] === view)?.[1]}</div><div className="topbar-right"><span className="session-username" title={user.username}>{user.username}</span><button className="session-logout" onClick={onLogout}>Cerrar sesión</button><span className="connection"><i/> {summary ? 'Conectado' : 'Conectando'}</span><span className="coin-wallet"><Icon name="coin" size={17}/>{pet?.coins ?? '—'}<small>monedas</small></span></div></header>
+      <header className="topbar"><img className="topbar-logo" src="/logo-mascot.png" alt="Taskgotchi" width={34} height={34}/><div className="breadcrumb">Mi espacio <span>/</span> {views.find(v => v[0] === view)?.[1]}</div><div className="topbar-right"><span className="session-username" title={user.username}>{user.username}</span><button className="session-logout" onClick={onLogout}>Cerrar sesión</button><span className="connection" role="status" aria-label="Estado de sincronización" data-state={connection}><i/> {({ connected: 'En vivo', connecting: 'Conectando', reconnecting: 'Reconectando', offline: 'Sin conexión' })[connection]}</span><span className="coin-wallet"><Icon name="coin" size={17}/>{pet?.coins ?? '—'}<small>monedas</small></span></div></header>
       <div className="content"><div className="page-heading"><div><p className="eyebrow">{headings[view][0]}</p><h1>{headings[view][1]}</h1></div><button className="primary" onClick={() => openModal(view === 'habits' ? { kind: 'habit' } : view === 'bosses' ? { kind: 'boss' } : { kind: 'task' })}><Icon name="plus" size={18}/>{view === 'habits' ? 'Nuevo hábito' : view === 'bosses' ? 'Nuevo jefe' : 'Nueva misión'}</button></div>
         {error && <div className="error-banner" role="alert">{error}<button onClick={() => { void refresh(); }}>Reintentar</button></div>}
         {loading && <div className="loading">Preparando tu aventura…</div>}
-        {!loading && !summary && <div className="empty-state"><h2>No pudimos cargar tu aventura</h2><p>Enciende el backend y vuelve a intentarlo.</p><button className="primary" onClick={() => { setLoading(true); void refresh(); }}>Reconectar</button></div>}
+        {!loading && !summary && <div className="empty-state"><h2>No pudimos cargar tu aventura</h2><p>Enciende el backend y vuelve a intentarlo.</p><button className="primary" onClick={() => { void refresh(); }}>Reconectar</button></div>}
         {pet && view === 'play' && <GameWorld pet={pet} avatar={normalizeAvatar(user.avatar)} onCustomize={() => setEditingAvatar(true)} task={activeTask} busy={busy} celebrate={celebrate}
           onMissions={() => setView('missions')} onCreate={() => openModal({kind:'task'})} onBosses={() => setView('bosses')}
           onCare={kind => { if (kind === 'play') { setArcadeOpen(true); return; } if (kind === 'feed') { setView('kitchen'); return; } void act(() => api.post('/pet/' + kind), 'Gotchi recuperó energía.'); }}
           onComplete={task => { void act(() => api.patch('/tasks/' + task.id + '/complete'), '+' + task.xpReward + ' XP · +' + task.coinReward + ' monedas. ¡Misión cumplida!', true); }}/ >}
-        {pet && view === 'kitchen' && <Kitchen pet={pet} onChanged={() => { void refresh(); }}/>}
+        {pet && view === 'kitchen' && <Kitchen pet={pet} revision={revision} onChanged={() => { void refresh(); }}/>}
         {pet && view !== 'play' && view !== 'kitchen' && <div className="dashboard-grid"><div className="main-column">
           {view === 'overview' && <>
             <section className={'world-card ' + (celebrate ? 'celebrate' : '')} aria-label="Mundo de tu mascota">
-              <div className="world-copy"><span className="world-label"><i/> EL BOSQUE DE LOS COMIENZOS</span><h2>Una misión a la vez.<br/><span>Una mejor versión de ti.</span></h2><p>Tu compañero está listo para la próxima aventura.</p><button className="world-link" onClick={() => setView('missions')}>Elegir mi siguiente misión <Icon name="arrow" size={17}/></button></div>
+              <div className="world-copy"><span className="world-label"><i/> EL BOSQUE DE LOS COMIENZOS</span><h2>Una misión a la vez.<br/><span>Una mejor versión de ti.</span></h2><p>{data?.petMessage || 'Tu compañero está listo para la próxima aventura.'}</p><button className="world-link" onClick={() => setView('missions')}>Elegir mi siguiente misión <Icon name="arrow" size={17}/></button></div>
               <div className="world-art"><div className="pixel-cloud c1"/><div className="pixel-cloud c2"/><div className="pixel-star">✧</div><div className="hills back"/><div className="hills front"/><div className="tree t1"/><div className="tree t2"/><div className="ground"/><div className="world-creature"><Creature pet={pet} large/></div><span className="world-level">LV {level}</span>{celebrate && <span className="reward-pop">¡MISIÓN CUMPLIDA!</span>}</div>
             </section>
             <section className="overview-stats" aria-label="Tu progreso"><div><span className="stat-icon mint"><Icon name="check"/></span><div><span>Misiones cumplidas</span><strong>{summary?.completedTasks ?? 0}<small>pasos hacia tu meta</small></strong></div></div><div><span className="stat-icon peach"><Icon name="flame"/></span><div><span>Mejor racha actual</span><strong>{summary?.currentStreak ?? 0}<small>días de constancia</small></strong></div></div><div><span className="stat-icon lilac"><Icon name="spark"/></span><div><span>Experiencia total</span><strong>{pet.xp}<small>XP ganados</small></strong></div></div></section>
+            {productivity && <section className="weekly-stats" aria-label="Productividad de tus misiones">
+              <div className="section-heading"><div><h2>Tu productividad</h2><p>Calculada por el servidor para tu cuenta.</p></div><span className="count" aria-label="Porcentaje completado">{productivity.completionRate}%</span></div>
+              <div className="weekly-xp"><span className="stat-icon mint"><Icon name="spark"/></span><div><span>Misiones completadas / total</span><strong aria-label="Misiones completadas y total">{productivity.completedTasks} / {productivity.totalTasks}<small>{productivity.earnedXp} XP por misiones completadas</small></strong></div></div>
+              <div className="weekly-columns"><div className="weekly-block"><h3>Completadas por dificultad</h3>{(['EASY', 'MEDIUM', 'HARD'] as const).map(key => <p key={key}>{labels[key]}: {productivity.completedByDifficulty[key] ?? 0}</p>)}</div>
+                <div className="weekly-block"><h3>Requieren atención</h3>{productivity.urgentTasks.length ? <ul>{productivity.urgentTasks.map(task => <li key={task.id}>{task.title}</li>)}</ul> : <p className="weekly-empty">Tus misiones están al día.</p>}{productivity.topKeywords.length > 0 && <p>Temas frecuentes: {productivity.topKeywords.join(', ')}</p>}</div></div>
+            </section>}
             {weekly && <section className="weekly-stats" aria-label="Tu semana en números">
               <div className="section-heading"><div><h2>Tu semana en números</h2><p>Calculado por el servidor con tus misiones completadas desde el lunes.</p></div><span className="count">{weekly.completedTasksThisWeek}</span></div>
               <div className="weekly-xp"><span className="stat-icon lilac"><Icon name="spark"/></span><div><span>XP semanal por tareas</span><strong>{weekly.totalXpEarnedThisWeek}<small>experiencia ganada esta semana</small></strong></div></div>

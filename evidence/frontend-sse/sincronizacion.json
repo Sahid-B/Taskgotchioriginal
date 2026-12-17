@@ -1,0 +1,27 @@
+{
+  "profile": "h2",
+  "sameAccountTabs": 2,
+  "isolatedAccounts": 2,
+  "documents": [
+    1,
+    1
+  ],
+  "completedTaskRequests": 1,
+  "observerWrites": 0,
+  "finalPet": {
+    "xp": 70,
+    "coins": 30
+  },
+  "tokenInUrlsOrConsole": 0,
+  "checked": [
+    "crear y completar tarea",
+    "editar tarea",
+    "aislamiento MVC y R2DBC",
+    "dashboard overview/productividad",
+    "crear y completar hábito",
+    "comprar y alimentar en cocina",
+    "sin recarga de documentos",
+    "sin reconectar por render",
+    "logout entre pestañas"
+  ]
+}

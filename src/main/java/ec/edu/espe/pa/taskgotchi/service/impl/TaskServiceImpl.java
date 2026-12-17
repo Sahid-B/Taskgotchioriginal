@@ -143,6 +143,7 @@ public class TaskServiceImpl implements TaskService {
 
     @Override
     @Transactional
+    @Auditable("TASK_UPDATED")
     public TaskResponse updateTask(Long id, TaskRequest request) {
         Long userId = currentUserProvider.getCurrentUserId();
         Task task = taskRepository.findByIdAndUserId(id, userId)

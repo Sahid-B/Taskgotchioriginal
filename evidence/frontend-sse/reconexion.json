@@ -1,0 +1,12 @@
+{
+  "profile": "h2",
+  "retryIntervalsMs": [
+    1123,
+    1944
+  ],
+  "attempts": 3,
+  "missedTaskRecovered": true,
+  "observerWrites": 0,
+  "xp": 0,
+  "serverConnectionsAfterClosingOneOfTwoTabs": 1
+}

@@ -1,0 +1,52 @@
+{
+  "validatedAt": "2026-12-17T18:00:26.024368-05:00",
+  "baseCommit": "749a53e",
+  "database": "H2 en memoria, proceso temporal",
+  "backend": {
+    "command": ".\\mvnw.cmd --no-transfer-progress test",
+    "classes": 25,
+    "tests": 92,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "result": "BUILD SUCCESS"
+  },
+  "frontendUnit": {
+    "command": "npm.cmd --prefix frontend test",
+    "tests": 9,
+    "passed": 9,
+    "failed": 0
+  },
+  "browser": {
+    "command": "npm.cmd --prefix frontend run test:e2e",
+    "engine": "Microsoft Edge headless (Playwright)",
+    "startTime": "2026-12-17T22:57:21.682Z",
+    "duration": 24244.705,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0,
+    "expiryMethod": "Adelanto controlado del reloj del navegador; backend sin cambio de fecha",
+    "disconnectMethod": "Contexto de navegador offline y dos respuestas 503 controladas"
+  },
+  "build": {
+    "command": "npm.cmd --prefix frontend run build",
+    "result": "TypeScript y Vite correctos"
+  },
+  "security": {
+    "jwtFoundInValidatedLogs": false,
+    "jwtInUrlsOrConsole": false,
+    "tracesOrHarSaved": false
+  },
+  "postgresql": {
+    "verified": false,
+    "reason": "Docker daemon no disponible; sin listener PostgreSQL en 5432/5433 al comprobar el entorno"
+  },
+  "originalDatabasesModified": false,
+  "githubPublished": false,
+  "screenshotsSha256": {
+    "01-dashboard-sincronizado.png": "87d46bef477184aa9ea41f8df9b9a23753a87bb9246f9e939914894934fdaaf6",
+    "02-cocina-sincronizada.png": "42cc3a536a4690e47891d6cad32515f7fbfe83bb5a5b54718e05012889cbf0d1",
+    "03-reconexion.png": "50c77d9cb5f1d2db80a898104f43e3f8b6fe35e6ae5f8c47f07613ff96f8aa71"
+  }
+}

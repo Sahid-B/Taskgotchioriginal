@@ -114,10 +114,12 @@ flowchart LR
 - **CompletableFuture**, programación funcional y Streams en el panel de estadísticas.
 - Qué concepto está en qué archivo: [`docs/PROGRAMACION_AVANZADA.md`](docs/PROGRAMACION_AVANZADA.md).
 
-La interfaz React actual consume la API MVC. Los endpoints reactivos y el canal SSE
-están disponibles para clientes autenticados en el puerto 8081, pero todavía no
-están conectados a las pantallas de React. Para un despliegue se debe configurar
-el acceso a ese segundo puerto; el proxy de desarrollo actual dirige `/api` a MVC.
+React mantiene las escrituras por REST y escucha el canal SSE autenticado para
+actualizar tareas, recompensas, mascota, hábitos, jefes y cocina entre pestañas.
+El JWT viaja en `Authorization`, nunca en la URL. El dashboard usa `overview` y
+`productivity`. Vite dirige `/api/v1/reactive` a Netty (8081) y el resto de `/api`
+a MVC (8080), y propaga el cierre del stream. Configuración, pruebas y límites:
+[`docs/FRONTEND_EN_VIVO.md`](docs/FRONTEND_EN_VIVO.md).
 
 ## Stack tecnológico
 
@@ -283,6 +285,9 @@ Configuración del ejecutor `taskgotchiExecutor`: `corePoolSize=2`, `maxPoolSize
 **Limitaciones:** `CallerRunsPolicy` puede ejecutar trabajo secundario en el hilo llamador cuando se satura la cola, aumentando la latencia de la respuesta. Los eventos publicados en memoria no sobreviven a una caída abrupta del proceso antes de persistir/procesar sus efectos; este mecanismo no sustituye un outbox transaccional (el estado de efectos procesados/fallidos sí se persiste para idempotencia y reproceso dentro del sistema).
 
 ## Validación de la integración de upstream — 17 de diciembre de 2026
+
+Registro histórico del merge `749a53e`. La integración posterior del frontend con
+SSE se documenta en [`docs/FRONTEND_EN_VIVO.md`](docs/FRONTEND_EN_VIVO.md).
 
 Base local `8ea48ee` integrada con `upstream/main` (`92540b4`). Se conserva el
 procesamiento post-commit, la idempotencia, los reintentos y la propagación de

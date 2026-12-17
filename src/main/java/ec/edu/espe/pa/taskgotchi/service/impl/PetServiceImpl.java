@@ -116,6 +116,7 @@ public class PetServiceImpl implements PetService {
 
     @Override
     @Transactional
+    @Auditable("PET_BONKED")
     public BonkResponse bonkPet() {
         Pet pet = getPetByUserId(currentUserProvider.getCurrentUserId());
         applyTimeDecay(pet);
@@ -138,6 +139,7 @@ public class PetServiceImpl implements PetService {
 
     @Override
     @Transactional
+    @Auditable("PET_CARESSED")
     public CaressResponse caressPet() {
         Pet pet = getPetByUserId(currentUserProvider.getCurrentUserId());
         applyTimeDecay(pet);

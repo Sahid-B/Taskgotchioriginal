@@ -42,3 +42,7 @@
 .weekly-priority label>b{font-size:11px;min-width:18px;text-align:right}
 .weekly-empty{font-size:11px;color:#99a58f}
 @media(max-width:700px){.weekly-columns{grid-template-columns:1fr}}
+
+/* Estado real del canal en vivo, conservando la barra superior existente. */
+.connection[data-state="reconnecting"] i,.connection[data-state="connecting"] i{background:#d4a04b}
+.connection[data-state="offline"] i{background:#87928e}

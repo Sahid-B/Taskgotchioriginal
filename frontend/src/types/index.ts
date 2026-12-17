@@ -34,6 +34,13 @@ export interface Pet {
   hunger: number; mood: number; energy: number; xp: number; coins: number;
 }
 export interface Summary { pendingTasks: number; overdueTasks: number; completedTasks: number; currentStreak: number; pet: Pet }
+export interface Productivity {
+  totalTasks: number; completedTasks: number; completionRate: number; earnedXp: number;
+  completedByDifficulty: Partial<Record<Task['difficulty'], number>>;
+  topKeywords: string[];
+  urgentTasks: { id: number; title: string; score: number }[];
+}
+export interface DashboardOverview { summary: Summary; weeklyStats: WeeklyStats; productivity: Productivity; petMessage: string }
 export interface WeeklyStats {
   completedTasksThisWeek: number;
   habitsCompletedThisWeek: number;

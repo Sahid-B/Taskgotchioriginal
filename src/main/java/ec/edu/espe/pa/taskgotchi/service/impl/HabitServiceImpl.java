@@ -62,6 +62,7 @@ public class HabitServiceImpl implements HabitService {
 
     @Override
     @Transactional
+    @Auditable("HABIT_CREATED")
     public HabitResponse createHabit(HabitRequest request) {
         Long userId = currentUserProvider.getCurrentUserId();
         User user = userRepository.findById(userId)
@@ -76,6 +77,7 @@ public class HabitServiceImpl implements HabitService {
 
     @Override
     @Transactional
+    @Auditable("HABIT_UPDATED")
     public HabitResponse updateHabit(Long id, HabitRequest request) {
         Long userId = currentUserProvider.getCurrentUserId();
         Habit habit = habitRepository.findByIdAndUserId(id, userId)
@@ -92,6 +94,7 @@ public class HabitServiceImpl implements HabitService {
 
     @Override
     @Transactional
+    @Auditable("HABIT_DELETED")
     public void deleteHabit(Long id) {
         Long userId = currentUserProvider.getCurrentUserId();
         Habit habit = habitRepository.findByIdAndUserId(id, userId)

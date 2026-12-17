@@ -6,7 +6,7 @@ import AuthScreen from './auth/AuthScreen';
 
 function AuthGate() {
   const session = React.useSyncExternalStore(subscribeSession, getSession);
-  return session ? <App key={session.token} user={session.user} onLogout={clearSession} /> : <AuthScreen />;
+  return session ? <App key={session.token} user={session.user} token={session.token} onLogout={clearSession} /> : <AuthScreen />;
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

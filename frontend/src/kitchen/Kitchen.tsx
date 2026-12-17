@@ -28,7 +28,7 @@ type Drag = { foodId: string; x: number; y: number; startX: number; startY: numb
 type Pop = { id: number; text: string; x: number; bad?: boolean };
 
 /** Cocina: compra comida con monedas y arrástrala a la boca de tu Gotchi. */
-export function Kitchen({ pet: initialPet, onChanged }: { pet: Pet; onChanged: () => void }) {
+export function Kitchen({ pet: initialPet, revision, onChanged }: { pet: Pet; revision: number; onChanged: () => void }) {
   const [pet, setPet] = useState(initialPet);
   const [foods, setFoods] = useState<Food[]>([]);
   const [pantry, setPantry] = useState<PantryItem[]>([]);
@@ -60,14 +60,17 @@ export function Kitchen({ pet: initialPet, onChanged }: { pet: Pet; onChanged: (
   const popId = useRef(0);
 
   const apply = useCallback((state: KitchenState) => { setPet(state.pet); setPantry(state.pantry); }, []);
+  useEffect(() => { setPet(initialPet); }, [initialPet]);
   useEffect(() => {
+    if (busy) return;
     let cancelled = false;
-    Promise.all([api.get<Food[]>('/kitchen/foods'), api.get<KitchenState>('/kitchen/pantry')])
+    const abort = new AbortController();
+    Promise.all([api.get<Food[]>('/kitchen/foods', { signal: abort.signal }), api.get<KitchenState>('/kitchen/pantry', { signal: abort.signal })])
       .then(([f, s]) => { if (!cancelled) { setFoods(f.data); apply(s.data); } })
       .catch(e => { if (!cancelled) setNotice({ kind: 'error', text: messageOf(e, 'No pudimos abrir la cocina. Revisa que el servidor esté encendido.') }); })
       .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [apply]);
+    return () => { cancelled = true; abort.abort(); };
+  }, [apply, revision, busy]);
   useEffect(() => { if (!notice) return; const id = setTimeout(() => setNotice(null), 4000); return () => clearTimeout(id); }, [notice]);
   useEffect(() => {
     if (mouth !== 'chew') return;

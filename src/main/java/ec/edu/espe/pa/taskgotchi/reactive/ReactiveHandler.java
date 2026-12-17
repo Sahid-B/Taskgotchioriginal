@@ -13,12 +13,17 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static org.springframework.http.MediaType.TEXT_EVENT_STREAM;
 
 /** Equivalente reactivo de un controlador: ningún método bloquea el hilo del event loop. */
 @Component
 public class ReactiveHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(ReactiveHandler.class);
 
     private static final Duration HEARTBEAT = Duration.ofSeconds(15);
 
@@ -48,6 +53,8 @@ public class ReactiveHandler {
 
     /** Server-Sent Events: la conexión queda abierta y cada evento se envía en cuanto ocurre. */
     Mono<ServerResponse> events(ServerRequest request) {
+        Long owner = userId(request);
+        String streamId = UUID.randomUUID().toString();
         Flux<ServerSentEvent<LiveEvent>> live = bus.eventsOf(userId(request))
                 .map(event -> ServerSentEvent.builder(event).event(event.type()).build());
         // Comentarios periódicos para que proxies y navegador no cierren la conexión inactiva.
@@ -55,7 +62,9 @@ public class ReactiveHandler {
                 .onBackpressureDrop()
                 .map(tick -> ServerSentEvent.<LiveEvent>builder().comment("conectado").build());
         return ServerResponse.ok().contentType(TEXT_EVENT_STREAM)
-                .body(BodyInserters.fromServerSentEvents(Flux.merge(live, heartbeat)));
+                .body(BodyInserters.fromServerSentEvents(Flux.merge(live, heartbeat)
+                        .doOnSubscribe(subscription -> log.debug("SSE_OPEN stream={} userId={}", streamId, owner))
+                        .doFinally(signal -> log.debug("SSE_CLOSE stream={} userId={} signal={}", streamId, owner, signal))));
     }
 
     private static Long userId(ServerRequest request) {

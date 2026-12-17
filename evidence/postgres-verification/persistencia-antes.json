@@ -1,0 +1,45 @@
+{
+  "ownerId": 6,
+  "databaseQuery": {
+    "database": "taskgotchi_check",
+    "ownerExists": true,
+    "tasks": 2,
+    "xp": 240,
+    "coins": 140
+  },
+  "tasks": [
+    {
+      "id": 4,
+      "code": "PG-PERSIST",
+      "title": "Tarea PostgreSQL actualizada",
+      "status": "COMPLETED"
+    },
+    {
+      "id": 6,
+      "code": "PG-BOSS",
+      "title": "Mision del jefe PostgreSQL",
+      "status": "COMPLETED"
+    }
+  ],
+  "habits": [
+    {
+      "id": 2,
+      "name": "Habito PostgreSQL",
+      "frequency": "DAILY",
+      "currentStreak": 1,
+      "bestStreak": 1,
+      "lastCompletedDate": "2026-12-17",
+      "active": true
+    }
+  ],
+  "pet": {
+    "id": 6,
+    "xp": 240,
+    "coins": 140,
+    "stage": "BABY",
+    "hunger": 85,
+    "mood": 82,
+    "energy": 100
+  },
+  "pantry": []
+}

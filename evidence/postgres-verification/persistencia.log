@@ -1,0 +1,3 @@
+PASS: Login conservado tras reiniciar la aplicación
+PASS: IDs, tareas, hábitos, mascota, monedas y despensa persisten
+PASS: Lectura R2DBC después del reinicio

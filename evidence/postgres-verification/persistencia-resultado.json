@@ -1,0 +1,10 @@
+{
+  "equalBeforeAfter": true,
+  "database": "taskgotchi_check",
+  "checks": [
+    "Login conservado tras reiniciar la aplicaci\u00f3n",
+    "IDs, tareas, h\u00e1bitos, mascota, monedas y despensa persisten",
+    "Lectura R2DBC despu\u00e9s del reinicio"
+  ],
+  "checkedAt": "2026-12-17T18:40:44.412815-05:00"
+}

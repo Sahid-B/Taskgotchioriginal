@@ -1,0 +1,23 @@
+PASS: MVC requiere autenticación
+PASS: Registro en PostgreSQL
+PASS: Login JWT en PostgreSQL
+PASS: Crear tarea PG-PERSIST
+PASS: Editar tarea persistente
+PASS: Completar tarea
+PASS: Repetición de tarea rechazada sin premiar otra vez
+PASS: Recompensa exacta 50 XP y 25 monedas
+PASS: Crear tarea PG-DELETE
+PASS: Eliminar tarea y confirmar 404
+PASS: Crear hábito
+PASS: Cumplir hábito
+PASS: Crear jefe
+PASS: Crear tarea PG-BOSS
+PASS: Completar misión y derrotar jefe
+PASS: Comprar y alimentar mascota
+PASS: Descansar mascota
+PASS: XP y monedas coherentes tras operaciones
+PASS: R2DBC lee el cambio escrito por JPA
+PASS: R2DBC y WebClient combinan el resumen
+PASS: Overview y productividad coherentes
+PASS: Aislamiento entre usuarios MVC y R2DBC
+Comprobaciones API PostgreSQL aprobadas: 22

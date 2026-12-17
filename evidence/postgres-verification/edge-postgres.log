@@ -1,0 +1,13 @@
+
+> taskgotchi-frontend@0.1.0 test:e2e
+> playwright test --grep pestañas: tareas|recupera cambios
+
+
+Running 2 tests using 1 worker
+
+(node:1960) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\live.spec.ts:80:1 › dos pestañas: tareas, mascota, hábitos, despensa, dashboard y aislamiento sin duplicar premios (54.2s)
+  ok 2 e2e\live.spec.ts:173:1 › recupera cambios perdidos tras offline y fallos con espera progresiva (10.9s)
+
+  2 passed (1.4m)

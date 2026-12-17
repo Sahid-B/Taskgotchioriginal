@@ -1,0 +1,12 @@
+{
+  "profile": "postgresql-16",
+  "retryIntervalsMs": [
+    1203,
+    1775
+  ],
+  "attempts": 3,
+  "missedTaskRecovered": true,
+  "observerWrites": 0,
+  "xp": 0,
+  "serverConnectionsAfterClosingOneOfTwoTabs": 1
+}

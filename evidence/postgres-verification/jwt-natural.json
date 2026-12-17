@@ -1,0 +1,18 @@
+{
+  "database": "PostgreSQL 16, base separada para expiración",
+  "tokenLifetimeSeconds": 60,
+  "issuedAt": "2026-12-17T23:32:40.000Z",
+  "expiresAt": "2026-12-17T23:33:40.000Z",
+  "frontendLogoutAt": "2026-12-17T23:33:40.095Z",
+  "realWaitToLogoutMs": 59191,
+  "checkedRejectionAt": "2026-12-17T23:34:42.088Z",
+  "validatorClockSkewSeconds": 60,
+  "mvcStatus": 401,
+  "reactiveStatus": 401,
+  "sessionCleared": true,
+  "openedRequests": 2,
+  "closedRequests": 2,
+  "remainingBrowserStreams": 0,
+  "clockAdvanced": false,
+  "backendClockChanged": false
+}

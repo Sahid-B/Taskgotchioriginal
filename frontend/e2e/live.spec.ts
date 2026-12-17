@@ -3,7 +3,9 @@ import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const base = 'http://127.0.0.1:5173';
-const evidence = path.resolve('../evidence/frontend-sse');
+const evidence = path.resolve(process.env.TASKGOTCHI_EVIDENCE_DIR || '../evidence/frontend-sse');
+const databaseProfile = process.env.TASKGOTCHI_TEST_DATABASE || 'h2';
+const backendLog = path.resolve(process.env.TASKGOTCHI_BACKEND_LOG || '../.local/live-runtime-backend.log');
 type Session = { token: string; tokenType: string; user: { id: number; username: string; email: string; createdAt: string } };
 const password = 'SoloPruebaLocal_2026!';
 
@@ -55,7 +57,7 @@ function observe(page: Page, session: Session) {
   return metrics;
 }
 async function serverConnections(userId: number) {
-  const log = await readFile(path.resolve('../.local/live-runtime-backend.log'), 'utf8');
+  const log = await readFile(backendLog, 'utf8');
   const active = new Set<string>();
   for (const match of log.matchAll(/SSE_(OPEN|CLOSE) stream=(\S+) userId=(\d+)/g)) {
     if (Number(match[3]) === userId) {
@@ -158,7 +160,7 @@ test('dos pestañas: tareas, mascota, hábitos, despensa, dashboard y aislamient
     await other.getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
     await expect.poll(() => serverConnections(bob.user.id)).toBe(0);
     await writeFile(path.join(evidence, 'sincronizacion.json'), JSON.stringify({
-      profile: 'h2', sameAccountTabs: 2, isolatedAccounts: 2, documents: [ma.documents, mb.documents],
+      profile: databaseProfile, sameAccountTabs: 2, isolatedAccounts: 2, documents: [ma.documents, mb.documents],
       completedTaskRequests: ma.writes.filter(item => item.path.endsWith('/complete')).length,
       observerWrites: mb.writes.length, finalPet: { xp: finalPet.xp, coins: finalPet.coins },
       tokenInUrlsOrConsole: ma.insecureUrls + mb.insecureUrls + ma.tokenInConsole + mb.tokenInConsole,
@@ -195,7 +197,7 @@ test('recupera cambios perdidos tras offline y fallos con espera progresiva', as
     // Playwright deja de emitir eventos requestfailed al destruir Page: comprobar Netty directamente.
     await expect.poll(() => serverConnections(session.user.id)).toBe(1); await expect.poll(() => ma.active.size).toBe(1);
     const pet = await (await rest(request, session, 'GET', '/pet')).json(); expect(pet.xp).toBe(0);
-    await writeFile(path.join(evidence, 'reconexion.json'), JSON.stringify({ profile: 'h2',
+    await writeFile(path.join(evidence, 'reconexion.json'), JSON.stringify({ profile: databaseProfile,
       retryIntervalsMs: [attempts[1] - attempts[0], attempts[2] - attempts[1]], attempts: attempts.length,
       missedTaskRecovered: true, observerWrites: 0, xp: pet.xp, serverConnectionsAfterClosingOneOfTwoTabs: 1 }, null, 2));
   } finally { await context.close(); }

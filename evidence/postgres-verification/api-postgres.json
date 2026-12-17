@@ -1,0 +1,33 @@
+{
+  "database": "taskgotchi_check",
+  "checks": [
+    "MVC requiere autenticación",
+    "Registro en PostgreSQL",
+    "Login JWT en PostgreSQL",
+    "Crear tarea PG-PERSIST",
+    "Editar tarea persistente",
+    "Completar tarea",
+    "Repetición de tarea rechazada sin premiar otra vez",
+    "Recompensa exacta 50 XP y 25 monedas",
+    "Crear tarea PG-DELETE",
+    "Eliminar tarea y confirmar 404",
+    "Crear hábito",
+    "Cumplir hábito",
+    "Crear jefe",
+    "Crear tarea PG-BOSS",
+    "Completar misión y derrotar jefe",
+    "Comprar y alimentar mascota",
+    "Descansar mascota",
+    "XP y monedas coherentes tras operaciones",
+    "R2DBC lee el cambio escrito por JPA",
+    "R2DBC y WebClient combinan el resumen",
+    "Overview y productividad coherentes",
+    "Aislamiento entre usuarios MVC y R2DBC"
+  ],
+  "passed": 22,
+  "expectedPet": {
+    "xp": 240,
+    "coins": 140
+  },
+  "checkedAt": "2026-12-17T18:34:38.569054-05:00"
+}

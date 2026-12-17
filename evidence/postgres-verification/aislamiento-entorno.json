@@ -1,0 +1,11 @@
+{
+  "postmanFiles": 19,
+  "postmanBytesUnchanged": true,
+  "existingContainers": 35,
+  "existingContainerStatesPreserved": true,
+  "existingVolumesPreserved": true,
+  "newDatabaseContainer": "taskgotchi-pg-check-20261217-182424",
+  "newVolume": "taskgotchi-pg-check-20261217-182424",
+  "binding": "127.0.0.1:55432",
+  "cloudResourcesCreated": false
+}

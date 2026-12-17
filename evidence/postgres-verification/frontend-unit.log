@@ -1,0 +1,76 @@
+
+> taskgotchi-frontend@0.1.0 test
+> node --experimental-strip-types --test tests/*.test.mjs
+
+TAP version 13
+# (node:5064) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: SSE: CRLF partido, comentarios y datos multilinea
+ok 1 - SSE: CRLF partido, comentarios y datos multilinea
+  ---
+  duration_ms: 11.0767
+  type: 'test'
+  ...
+# Subtest: Backoff exponencial acotado y lectura de expiracion
+ok 2 - Backoff exponencial acotado y lectura de expiracion
+  ---
+  duration_ms: 2.4646
+  type: 'test'
+  ...
+# Subtest: Authorization en header, filtro de propietario y cierre sin reconexion
+ok 3 - Authorization en header, filtro de propietario y cierre sin reconexion
+  ---
+  duration_ms: 123.9425
+  type: 'test'
+  ...
+# Subtest: EOF reconecta y vuelve a sincronizar sin repetir escrituras
+ok 4 - EOF reconecta y vuelve a sincronizar sin repetir escrituras
+  ---
+  duration_ms: 8.6904
+  type: 'test'
+  ...
+# Subtest: 401 detiene reintentos y expira solamente la sesion vigente
+ok 5 - 401 detiene reintentos y expira solamente la sesion vigente
+  ---
+  duration_ms: 9.6956
+  type: 'test'
+  ...
+# Subtest: El JWT que expira cierra incluso un stream abierto
+ok 6 - El JWT que expira cierra incluso un stream abierto
+  ---
+  duration_ms: 6.0333
+  type: 'test'
+  ...
+# Subtest: Offline/online cancela el stream y abre uno solo al recuperar red
+ok 7 - Offline/online cancela el stream y abre uno solo al recuperar red
+  ---
+  duration_ms: 10.5943
+  type: 'test'
+  ...
+# Subtest: Canal silencioso se cierra con watchdog y frames gigantes se rechazan
+ok 8 - Canal silencioso se cierra con watchdog y frames gigantes se rechazan
+  ---
+  duration_ms: 146.3063
+  type: 'test'
+  ...
+# Subtest: Salir cancela el canal y volver desde bfcache abre uno solo
+ok 9 - Salir cancela el canal y volver desde bfcache abre uno solo
+  ---
+  duration_ms: 8.6997
+  type: 'test'
+  ...
+# Subtest: El proxy cierra el upstream si el cliente aborta antes o después de las cabeceras SSE
+ok 10 - El proxy cierra el upstream si el cliente aborta antes o después de las cabeceras SSE
+  ---
+  duration_ms: 4577.1065
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27332.7978

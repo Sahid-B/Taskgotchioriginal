@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './e2e', workers: 1, retries: 0, timeout: 60000,
+  testDir: './e2e', testMatch: 'live.spec.ts', workers: 1, retries: 0, timeout: 60000,
   expect: { timeout: 12000 },
   outputDir: '../.local/live-e2e-artifacts',
   reporter: [['list'], ['json', { outputFile: '../.local/live-e2e-results.json' }]],

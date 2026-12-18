@@ -3,25 +3,27 @@ import { api, SessionUser } from './api/client';
 import { Pet, Task, TaskRequest } from './types';
 import './styles.css';
 import { GameWorld } from './GameWorld';
-import { normalizeAvatar } from './avatar/avatar';
+import { avatarOf } from './avatar/avatar';
 import { AvatarEditor } from './avatar/AvatarEditor';
 import { MinigameArcade } from './minigames/MinigameArcade';
 import { PixelIcon } from './minigames/PixelIcon';
 import { Kitchen } from './kitchen/Kitchen';
+import { Shop } from './shop/Shop';
 import { useAdventure } from './useAdventure';
 
-type View = 'play' | 'kitchen' | 'overview' | 'missions' | 'habits' | 'bosses' | 'journal';
+type View = 'play' | 'kitchen' | 'shop' | 'overview' | 'missions' | 'habits' | 'bosses' | 'journal';
 type Modal = { kind: 'task'; task?: Task } | { kind: 'habit' } | { kind: 'boss' } | { kind: 'delete'; task: Task } | null;
 const labels = { EASY: 'Fácil', MEDIUM: 'Media', HARD: 'Difícil', LOW: 'Baja', HIGH: 'Alta', PENDING: 'Pendiente', OVERDUE: 'Vencida', COMPLETED: 'Completada' };
 const reward = { EASY: [20, 10], MEDIUM: [50, 25], HARD: [100, 60] };
 const PRIORITIES: ('HIGH' | 'MEDIUM' | 'LOW')[] = ['HIGH', 'MEDIUM', 'LOW'];
 const stages = { EGG: 'Huevo', BABY: 'Bebé', YOUNG: 'Joven', ADULT: 'Adulto', LEGENDARY: 'Legendario' };
-const views: [View, string, string][] = [['play', 'Mi mundo', 'home'], ['kitchen', 'Cocina', 'pot'], ['missions', 'Misiones', 'check'], ['habits', 'Hábitos', 'flame'], ['bosses', 'Jefes finales', 'sword'], ['journal', 'Bitácora', 'book'], ['overview', 'Mi progreso', 'spark']];
+const views: [View, string, string][] = [['play', 'Mi mundo', 'home'], ['kitchen', 'Cocina', 'pot'], ['shop', 'Tienda', 'bag'], ['missions', 'Misiones', 'check'], ['habits', 'Hábitos', 'flame'], ['bosses', 'Jefes finales', 'sword'], ['journal', 'Bitácora', 'book'], ['overview', 'Mi progreso', 'spark']];
 const paths: Record<string, string> = {
   home: 'M3 10 12 3l9 7v10h-6v-6H9v6H3Z', pot: 'M4 10h16v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5ZM2 10h20M9 6c0-1 1-1 1-2M13 6c0-1 1-1 1-2M18 13h3', check: 'M5 12l4 4L20 5M4 4h9M4 20h16',
   flame: 'M13 3c2 6 7 7 6 13a7 7 0 0 1-14-1c0-4 4-5 4-9 1 2 2 3 2 5 3-2 3-5 2-8Z',
   sword: 'm15 3 6 0 0 6-11 11-6-6ZM3 21l4-4M3 12l9 9', book: 'M12 6v15M12 6C8 3 4 4 2 5v14c4-1 7-1 10 2 3-3 6-3 10-2V5c-4-1-7-1-10 1Z',
   coin: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10m-3-8h5m-5 6h5',
+  bag: 'M5 8h14l-1 13H6ZM9 8V6a3 3 0 0 1 6 0v2',
   plus: 'M12 5v14M5 12h14', arrow: 'M5 12h14m-6-6 6 6-6 6',
   clock: 'M12 8v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
   leaf: 'M5 18c-6-12 8-16 15-14 1 9-2 18-13 15M4 21 16 9',
@@ -139,7 +141,7 @@ export const App: React.FC<{ user: SessionUser; token: string; onLogout: () => v
   const progress = pet ? Math.min(100, (pet.xp - previousThreshold) / (threshold - previousThreshold) * 100) : 0;
   const level = pet ? Math.floor(pet.xp / 100) + 1 : 1;
   const taskToEdit = modal?.kind === 'task' ? modal.task : undefined;
-  const headings = { play: ['Tu vida real hace avanzar esta aventura.', 'Bienvenido a tu mundo'], kitchen: ['Las monedas de tus misiones se convierten en comida.', 'Cocina del bosque'], overview: ['Cada pequeño paso cuenta.', 'Tu aventura de hoy'], missions: ['Convierte tus pendientes en progreso.', 'Tablero de misiones'], habits: ['La constancia también da experiencia.', 'Hábitos que suman'], bosses: ['Los grandes proyectos se vencen por partes.', 'Jefes finales'], journal: ['Tu historia se escribe haciendo.', 'Bitácora de aventura'] };
+  const headings = { play: ['Tu vida real hace avanzar esta aventura.', 'Bienvenido a tu mundo'], kitchen: ['Las monedas de tus misiones se convierten en comida.', 'Cocina del bosque'], shop: ['Viste a tu personaje con TaskCoins.', 'Tienda del aventurero'], overview: ['Cada pequeño paso cuenta.', 'Tu aventura de hoy'], missions: ['Convierte tus pendientes en progreso.', 'Tablero de misiones'], habits: ['La constancia también da experiencia.', 'Hábitos que suman'], bosses: ['Los grandes proyectos se vencen por partes.', 'Jefes finales'], journal: ['Tu historia se escribe haciendo.', 'Bitácora de aventura'] };
 
   function taskCard(task: Task) {
     const done = task.status === 'COMPLETED';
@@ -166,16 +168,17 @@ export const App: React.FC<{ user: SessionUser; token: string; onLogout: () => v
     </aside>
     <main className="main-shell">
       <header className="topbar"><img className="topbar-logo" src="/logo-mascot.png" alt="Taskgotchi" width={34} height={34}/><div className="breadcrumb">Mi espacio <span>/</span> {views.find(v => v[0] === view)?.[1]}</div><div className="topbar-right"><span className="session-username" title={user.username}>{user.username}</span><button className="session-logout" onClick={onLogout}>Cerrar sesión</button><span className="connection" role="status" aria-label="Estado de sincronización" data-state={connection}><i/> {({ connected: 'En vivo', connecting: 'Conectando', reconnecting: 'Reconectando', offline: 'Sin conexión' })[connection]}</span><span className="coin-wallet"><Icon name="coin" size={17}/>{pet?.coins ?? '—'}<small>monedas</small></span></div></header>
-      <div className="content"><div className="page-heading"><div><p className="eyebrow">{headings[view][0]}</p><h1>{headings[view][1]}</h1></div><button className="primary" onClick={() => openModal(view === 'habits' ? { kind: 'habit' } : view === 'bosses' ? { kind: 'boss' } : { kind: 'task' })}><Icon name="plus" size={18}/>{view === 'habits' ? 'Nuevo hábito' : view === 'bosses' ? 'Nuevo jefe' : 'Nueva misión'}</button></div>
+      <div className="content"><div className="page-heading"><div><p className="eyebrow">{headings[view][0]}</p><h1>{headings[view][1]}</h1></div>{view !== 'shop' && <button className="primary" onClick={() => openModal(view === 'habits' ? { kind: 'habit' } : view === 'bosses' ? { kind: 'boss' } : { kind: 'task' })}><Icon name="plus" size={18}/>{view === 'habits' ? 'Nuevo hábito' : view === 'bosses' ? 'Nuevo jefe' : 'Nueva misión'}</button>}</div>
         {error && <div className="error-banner" role="alert">{error}<button onClick={() => { void refresh(); }}>Reintentar</button></div>}
         {loading && <div className="loading">Preparando tu aventura…</div>}
         {!loading && !summary && <div className="empty-state"><h2>No pudimos cargar tu aventura</h2><p>Enciende el backend y vuelve a intentarlo.</p><button className="primary" onClick={() => { void refresh(); }}>Reconectar</button></div>}
-        {pet && view === 'play' && <GameWorld pet={pet} avatar={normalizeAvatar(user.avatar)} onCustomize={() => setEditingAvatar(true)} task={activeTask} busy={busy} celebrate={celebrate}
+        {pet && view === 'play' && <GameWorld pet={pet} avatar={avatarOf(user)} onCustomize={() => setEditingAvatar(true)} task={activeTask} busy={busy} celebrate={celebrate}
           onMissions={() => setView('missions')} onCreate={() => openModal({kind:'task'})} onBosses={() => setView('bosses')}
           onCare={kind => { if (kind === 'play') { setArcadeOpen(true); return; } if (kind === 'feed') { setView('kitchen'); return; } void act(() => api.post('/pet/' + kind), 'Gotchi recuperó energía.'); }}
           onComplete={task => { void act(() => api.patch('/tasks/' + task.id + '/complete'), '+' + task.xpReward + ' XP · +' + task.coinReward + ' monedas. ¡Misión cumplida!', true); }}/ >}
+        {view === 'shop' && <Shop user={user}/>}
         {pet && view === 'kitchen' && <Kitchen pet={pet} revision={revision} onChanged={() => { void refresh(); }}/>}
-        {pet && view !== 'play' && view !== 'kitchen' && <div className="dashboard-grid"><div className="main-column">
+        {pet && view !== 'play' && view !== 'kitchen' && view !== 'shop' && <div className="dashboard-grid"><div className="main-column">
           {view === 'overview' && <>
             <section className={'world-card ' + (celebrate ? 'celebrate' : '')} aria-label="Mundo de tu mascota">
               <div className="world-copy"><span className="world-label"><i/> EL BOSQUE DE LOS COMIENZOS</span><h2>Una misión a la vez.<br/><span>Una mejor versión de ti.</span></h2><p>{data?.petMessage || 'Tu compañero está listo para la próxima aventura.'}</p><button className="world-link" onClick={() => setView('missions')}>Elegir mi siguiente misión <Icon name="arrow" size={17}/></button></div>

@@ -1,18 +1,16 @@
 package ec.edu.espe.pa.taskgotchi.service.impl;
 
 import ec.edu.espe.pa.taskgotchi.dto.AuthResponse;
-import ec.edu.espe.pa.taskgotchi.dto.AvatarDto;
-import java.util.Locale;
 import ec.edu.espe.pa.taskgotchi.dto.LoginRequest;
 import ec.edu.espe.pa.taskgotchi.dto.RegisterRequest;
 import ec.edu.espe.pa.taskgotchi.exception.DuplicateResourceException;
 import ec.edu.espe.pa.taskgotchi.exception.UnauthorizedException;
 import ec.edu.espe.pa.taskgotchi.mapper.UserMapper;
-import ec.edu.espe.pa.taskgotchi.entity.Pet;
 import ec.edu.espe.pa.taskgotchi.entity.User;
-import ec.edu.espe.pa.taskgotchi.repository.PetRepository;
 import ec.edu.espe.pa.taskgotchi.repository.UserRepository;
 import ec.edu.espe.pa.taskgotchi.security.JwtService;
+import ec.edu.espe.pa.taskgotchi.security.oauth.OAuthLoginCodes;
+import ec.edu.espe.pa.taskgotchi.service.AccountProvisioner;
 import ec.edu.espe.pa.taskgotchi.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,7 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
-    private final PetRepository petRepository;
+    private final AccountProvisioner accountProvisioner;
+    private final OAuthLoginCodes oauthLoginCodes;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
@@ -39,24 +38,8 @@ public class AuthServiceImpl implements AuthService {
             throw new DuplicateResourceException("El correo electrónico ya está registrado");
         }
 
-        AvatarDto avatar = request.avatar() == null ? AvatarDto.defaults() : request.avatar();
-        User user = User.builder()
-                .avatarGender(avatar.gender())
-                .shirtColor(avatar.shirtColor().toLowerCase(Locale.ROOT))
-                .pantsColor(avatar.pantsColor().toLowerCase(Locale.ROOT))
-                .hairColor(avatar.hairColor().toLowerCase(Locale.ROOT))
-                .username(request.username())
-                .email(request.email())
-                .passwordHash(passwordEncoder.encode(request.password()))
-                .build();
-
-        user = userRepository.save(user);
-
-        Pet pet = Pet.builder()
-                .user(user)
-                .name("Gotchi de " + user.getUsername())
-                .build();
-        petRepository.save(pet);
+        User user = accountProvisioner.createWithPet(request.username(), request.email(),
+                passwordEncoder.encode(request.password()), request.avatar());
 
         String token = jwtService.issueToken(user.getId(), user.getUsername());
 
@@ -77,5 +60,16 @@ public class AuthServiceImpl implements AuthService {
         String token = jwtService.issueToken(user.getId(), user.getUsername());
 
         return new AuthResponse(token, userMapper.toResponse(user));
+    }
+
+    /** Canjea el código de un solo uso que deja el acceso con Google o GitHub por un JWT. */
+    @Override
+    @Transactional(readOnly = true)
+    public AuthResponse exchangeOAuthCode(String code) {
+        Long userId = oauthLoginCodes.consume(code)
+                .orElseThrow(() -> new UnauthorizedException("El enlace de inicio de sesión caducó. Vuelve a intentarlo."));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UnauthorizedException("La cuenta ya no existe."));
+        return new AuthResponse(jwtService.issueToken(user.getId(), user.getUsername()), userMapper.toResponse(user));
     }
 }

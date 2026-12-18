@@ -7,6 +7,8 @@ export interface SessionUser {
   email: string;
   createdAt: string;
   avatar?: Avatar;
+  taskcoins?: number;
+  equippedItems?: string[];
 }
 export interface Session {
   token: string;

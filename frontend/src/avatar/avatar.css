@@ -24,3 +24,4 @@
 .avatar-modal-actions button{padding:10px 14px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;border:1px solid #52674d;background:#2f4c43;color:#c4cfaa}
 .avatar-modal-actions button.primary{background:#d0bd7b;color:#2d4037;border-color:#ead795}
 .avatar-modal-error{color:#f0a49a;font-size:12px;margin-top:12px}
+.avatar-modal-note{margin:14px 0 0!important;font-size:12px;color:#d0bd7b!important}

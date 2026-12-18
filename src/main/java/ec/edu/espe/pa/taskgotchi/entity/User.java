@@ -42,6 +42,9 @@ public class User {
     @Column(length = 7)
     private String hairColor;
 
+    /** Moneda de la tienda, comprada con PayPal. Null en cuentas antiguas equivale a 0. */
+    private Integer taskcoins;
+
     @PrePersist
     public void prePersist() {
         if (createdAt == null) {

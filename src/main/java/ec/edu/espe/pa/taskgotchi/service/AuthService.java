@@ -7,4 +7,5 @@ import ec.edu.espe.pa.taskgotchi.dto.RegisterRequest;
 public interface AuthService {
     AuthResponse register(RegisterRequest request);
     AuthResponse login(LoginRequest request);
+    AuthResponse exchangeOAuthCode(String code);
 }

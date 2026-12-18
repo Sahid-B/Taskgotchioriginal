@@ -19,3 +19,6 @@ postman/globals/
 evidence/private/
 
 *.local.txt
+
+# Configuración local de Vite (p. ej. apuntar al backend local en vez del de Railway)
+.env*.local

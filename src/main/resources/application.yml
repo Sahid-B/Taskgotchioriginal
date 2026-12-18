@@ -1,4 +1,7 @@
 spring:
+  config:
+    # Credenciales locales (PayPal, Google, GitHub) en un .env que no se sube a Git. Ver .env.example.
+    import: optional:file:.env[.properties]
   main:
     # Con WebMVC y WebFlux a la vez, la API principal sigue en Tomcat. WebFlux va en ReactiveServer (Netty).
     web-application-type: servlet
@@ -51,6 +54,23 @@ taskgotchi:
     port: ${REACTIVE_PORT:8081}
     r2dbc-url: ${R2DBC_URL:r2dbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:taskgotchidb}}
     r2dbc-pool-size: 5
+  paypal:
+    client-id: ${PAYPAL_CLIENT_ID:}
+    client-secret: ${PAYPAL_CLIENT_SECRET:}
+    # Sandbox: dinero de prueba. Para cobrar de verdad sería https://api-m.paypal.com con credenciales Live.
+    base-url: ${PAYPAL_BASE_URL:https://api-m.sandbox.paypal.com}
+    currency: USD
+  oauth:
+    # Adonde vuelve el navegador tras entrar con Google o GitHub.
+    frontend-url: ${FRONTEND_URL:http://localhost:5173}
+    # Dirección pública del backend: con ella se arma la URL de retorno que se registra en Google y GitHub.
+    backend-url: ${BACKEND_PUBLIC_URL:http://localhost:8080}
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
+    github:
+      client-id: ${GITHUB_CLIENT_ID:}
+      client-secret: ${GITHUB_CLIENT_SECRET:}
   tasks:
     overdue-check-ms: ${TASK_OVERDUE_CHECK_MS:60000}
   pet:

@@ -68,6 +68,11 @@
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-oauth2-jose</artifactId>
         </dependency>
+        <!-- Inicio de sesión con Google y GitHub (OAuth 2 / OpenID Connect) -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-oauth2-client</artifactId>
+        </dependency>
         <!-- Programación orientada a aspectos (AOP) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

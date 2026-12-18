@@ -109,6 +109,11 @@ flowchart LR
 - **Interceptor:** auditoría HTTP de las acciones que modifican datos.
 - **Aspectos (AOP):** medición del rendimiento de los servicios y auditoría de negocio con `@Auditable` para recompensas, jefes y mascota.
 
+### Tienda y acceso con Google / GitHub
+- **Tienda**: TaskCoins con PayPal (sandbox, dinero de prueba) y ropa para el personaje, incluido un disfraz de dinosaurio.
+- **Acceso con Google o GitHub** además del registro normal.
+- Configuración y pruebas: [`docs/TIENDA_Y_OAUTH.md`](docs/TIENDA_Y_OAUTH.md).
+
 ### API reactiva y programación avanzada
 - **WebFlux + Netty** en el puerto 8081: lectura de misiones con **R2DBC** y eventos del juego en vivo por **SSE**.
 - **CompletableFuture**, programación funcional y Streams en el panel de estadísticas.

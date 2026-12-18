@@ -29,7 +29,7 @@ export function CharacterPreview({ avatar, size = 1 }: { avatar: Avatar; size?: 
 }
 
 function Swatches({ label, field, colors, value, onChange, disabled }: {
-  label: string; field: keyof Omit<Avatar, 'gender'>; colors: string[]; value: Avatar; onChange: (next: Avatar) => void; disabled?: boolean;
+  label: string; field: 'shirtColor' | 'pantsColor' | 'hairColor'; colors: string[]; value: Avatar; onChange: (next: Avatar) => void; disabled?: boolean;
 }) {
   const current = value[field];
   const custom = !colors.includes(current);

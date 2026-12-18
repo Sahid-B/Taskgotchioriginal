@@ -1,6 +1,7 @@
 package ec.edu.espe.pa.taskgotchi.exception;
 
 import ec.edu.espe.pa.taskgotchi.dto.ApiError;
+import ec.edu.espe.pa.taskgotchi.payment.PayPalException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -122,6 +123,18 @@ public class GlobalExceptionHandler {
                 request.getRequestURI()
         );
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
+    }
+
+    @ExceptionHandler(PayPalException.class)
+    public ResponseEntity<ApiError> handlePayPalException(PayPalException ex, HttpServletRequest request) {
+        // Un pago rechazado es un problema del comprador (422); el resto, de la conexión con PayPal (502).
+        HttpStatus status = PayPalException.INSTRUMENT_DECLINED.equals(ex.getIssue())
+                ? HttpStatus.UNPROCESSABLE_ENTITY : HttpStatus.BAD_GATEWAY;
+        String message = status == HttpStatus.UNPROCESSABLE_ENTITY
+                ? "PayPal rechazó el método de pago. Prueba con otro." : ex.getMessage();
+        ApiError error = new ApiError(status.value(), status.getReasonPhrase(), message, request.getRequestURI(),
+                List.of(ex.getIssue()));
+        return ResponseEntity.status(status).body(error);
     }
 
     @ExceptionHandler(Exception.class)
